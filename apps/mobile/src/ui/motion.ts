@@ -110,6 +110,10 @@ export function anchorRise(anchor: Rect | undefined, windowHeight: number): numb
   return center < windowHeight / 2 ? -16 : fallback
 }
 
+export function sheetTranslateY(anchor: Rect | undefined, windowHeight: number, reduceMotion: boolean): number {
+  return reduceMotion ? 0 : anchorRise(anchor, windowHeight)
+}
+
 /**
  * Shared-rectangle tween for a view positioned at `from` with its natural
  * size: progress 0 is the identity (thumbnail), progress 1 lands exactly on

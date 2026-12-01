@@ -30,36 +30,38 @@ export interface SyntaxPalette {
   operator: string
 }
 
+// Code surfaces follow the warm material palette; token hues stay semantic but
+// are deepened so every kind clears 4.5:1 against its background.
 export const LIGHT_CODE_PALETTE: SyntaxPalette = {
-  background: '#F6F8FB',
-  headerBackground: '#EDF1F7',
-  border: '#E3E8F0',
-  headerText: '#59606D',
-  plain: '#1F2328',
-  comment: '#6E7781',
-  string: '#0A7B4F',
-  keyword: '#9333EA',
-  number: '#B45309',
-  type: '#0284C7',
+  background: '#F3F2EE',
+  headerBackground: '#EAE8E2',
+  border: '#E1DFD9',
+  headerText: '#5C5B57',
+  plain: '#1F1E1C',
+  comment: '#6B6A64',
+  string: '#0A7348',
+  keyword: '#8B31D9',
+  number: '#A14807',
+  type: '#0369A1',
   function: '#3B5BDB',
-  property: '#0F766E',
-  operator: '#57606A',
+  property: '#0B6B64',
+  operator: '#57554F',
 }
 
 export const DARK_CODE_PALETTE: SyntaxPalette = {
-  background: '#131720',
-  headerBackground: '#1B212E',
-  border: '#273041',
-  headerText: '#9AA3B5',
-  plain: '#E6EDF3',
-  comment: '#7B8496',
+  background: '#1B1B19',
+  headerBackground: '#242422',
+  border: '#37372F',
+  headerText: '#A8A69F',
+  plain: '#F3F2EE',
+  comment: '#8A887F',
   string: '#7EE787',
   keyword: '#C792EA',
   number: '#F78C6C',
   type: '#79C0FF',
   function: '#82AAFF',
   property: '#7FDBCA',
-  operator: '#9AA3B5',
+  operator: '#A8A69F',
 }
 
 const MAX_HIGHLIGHT_CHARS = 16_000

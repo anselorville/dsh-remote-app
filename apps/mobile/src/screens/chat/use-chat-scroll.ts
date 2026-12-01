@@ -46,6 +46,7 @@ export function useChatScroll({ session, messages, visibleMessages, visibleSecti
   }).current
   /** Last reported scroll offset; content and viewport changes re-check the latest turn from it. */
   const listOffsetRef = useRef(0)
+  const historyAnchorRef = useRef<{ height: number; offset: number } | undefined>(undefined)
   /** Mirrors the floating jump button so scroll events only re-render on a crossing. */
   const awayFromLatestRef = useRef(false)
   const [awayFromLatest, setAwayFromLatest] = useState(false)
@@ -160,6 +161,7 @@ export function useChatScroll({ session, messages, visibleMessages, visibleSecti
     listViewportRef.current = { width: 0, height: 0 }
     listContentRef.current = { width: 0, height: 0 }
     listOffsetRef.current = 0
+    historyAnchorRef.current = undefined
     awayFromLatestRef.current = !bottom
     setAwayFromLatest(!bottom)
   }, [memoryKey, cancelPendingScroll])
@@ -190,6 +192,25 @@ export function useChatScroll({ session, messages, visibleMessages, visibleSecti
     if (!historyLoadingOlder) return
     pinToBottomRef.current = false
     initialPinRef.current = false
+    historyAnchorRef.current = {
+      height: listContentRef.current.height,
+      offset: listOffsetRef.current,
+    }
+  }, [historyLoadingOlder])
+
+  useEffect(() => {
+    if (historyLoadingOlder || historyAnchorRef.current === undefined) return
+    let settledHeight = listContentRef.current.height
+    const timer = setInterval(() => {
+      const height = listContentRef.current.height
+      if (height === settledHeight) {
+        historyAnchorRef.current = undefined
+        clearInterval(timer)
+        return
+      }
+      settledHeight = height
+    }, 250)
+    return () => clearInterval(timer)
   }, [historyLoadingOlder])
 
   // Streaming deltas keep the same item id, but update text length / reasoning.
@@ -219,6 +240,13 @@ export function useChatScroll({ session, messages, visibleMessages, visibleSecti
     const previous = listContentRef.current
     if (previous.width === width && previous.height === height) return
     listContentRef.current = { width, height }
+    const historyAnchor = historyAnchorRef.current
+    if (historyAnchor !== undefined && height > historyAnchor.height) {
+      const targetOffset = historyAnchor.offset + height - historyAnchor.height
+      if (Math.abs(listOffsetRef.current - targetOffset) > 1) {
+        listRef.current?.scrollToOffset({ offset: targetOffset, animated: false })
+      }
+    }
     syncLatestTurnIndicator(height - listViewportRef.current.height - listOffsetRef.current)
     if (!autoScrollAllowedRef.current || (!pinToBottomRef.current && !initialPinRef.current)) return
     scheduleScrollToBottom()
@@ -332,6 +360,7 @@ position: { key: visibleAnchor.current, offset: contentOffset.y, atBottom },
   const onScrollBeginDrag = () => {
     scrollIntentGenerationRef.current++
     cancelPendingScroll()
+    historyAnchorRef.current = undefined
     userScrollingRef.current = true
     Keyboard.dismiss()
   }

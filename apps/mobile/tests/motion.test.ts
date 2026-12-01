@@ -5,6 +5,7 @@ import {
   indicatorGeometry,
   motionTokens,
   resolveMotion,
+  sheetTranslateY,
   sharedFrame,
   type MotionKind,
   type Rect,
@@ -69,6 +70,14 @@ describe('sheet anchor geometry (pattern f: control grows its content)', () => {
     expect(anchorRise({ ...bottom, x: Number.NaN }, 800)).toBe(24)
     expect(anchorRise(bottom, 0)).toBe(24)
     expect(anchorRise(bottom, Number.NaN)).toBe(24)
+  })
+
+  it('removes sheet travel when reduced motion is enabled', () => {
+    // Given a bottom-triggered sheet and reduced motion
+    // When its resting transform is resolved
+    // Then a vertical spring must not move the viewport-sized surface
+    expect(sheetTranslateY(bottom, 800, true)).toBe(0)
+    expect(sheetTranslateY(bottom, 800, false)).toBe(24)
   })
 })
 

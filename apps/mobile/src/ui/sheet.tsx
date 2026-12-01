@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import {
   Animated,
-  Easing,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -16,10 +15,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { strings } from '../locales/i18n'
 import {
   anchorRise,
-  easingCurve,
   motionTokens,
   nextSheetPhase,
-  sheetPhaseDuration,
+  sheetTranslateY,
   type Rect,
   type SheetPhase,
 } from './motion'
@@ -177,10 +175,15 @@ export function SheetModal({
     }
     if (phase !== 'opening' && phase !== 'closing') return
     animationRef.current?.stop()
-    const animation = Animated.timing(progress, {
+    const animation = reduceMotion ? Animated.timing(progress, {
       toValue: phase === 'opening' ? 1 : 0,
-      duration: sheetPhaseDuration(phase, reduceMotion),
-      easing: Easing.bezier(...easingCurve(phase === 'opening' ? 'expand' : 'retreat')),
+      duration: motionTokens.duration.reduced,
+      useNativeDriver: true,
+    }) : Animated.spring(progress, {
+      toValue: phase === 'opening' ? 1 : 0,
+      stiffness: 260,
+      damping: 30,
+      mass: 1,
       useNativeDriver: true,
     })
     animationRef.current = animation
@@ -202,7 +205,7 @@ export function SheetModal({
 
   if (phase === 'unmounted') return null
 
-  const rise = anchorRise(anchor, windowHeight)
+  const rise = sheetTranslateY(anchor, windowHeight, reduceMotion)
   const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [rise, 0] })
   const requestClose = onRequestClose ?? onClose
   const content = visible ? children : retainedChildren.current
@@ -271,6 +274,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.background,
     borderTopLeftRadius: radius.xxl,
     borderTopRightRadius: radius.xxl,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
     padding: spacing.lg,
     paddingBottom: spacing.xxl,
   },

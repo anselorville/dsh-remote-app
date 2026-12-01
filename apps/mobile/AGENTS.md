@@ -1,4 +1,33 @@
+## Warm material verification on iPhone 15 (2026-11-30)
+
+本轮在 iPhone 15 / iOS 26.5 模拟器完成未提交的材质改版验收：设置页与「会话排版与配色」
+预览、会话抽屉、真实会话（用户气泡、工具卡片、Markdown/代码块、composer）在明暗两套
+主题下均正常；历史分页后视口保持阅读位置。代码块改用主题暖色 codeSurface（浅色
+`#F3F2EE` / 深色 `#1B1B19`），所有语法 token 对比度 ≥ 4.5:1，并有 `chat-appearance`
+测试锁定。注意本机 Xcode 26.6 只有 iOS 26.5 runtime，未使用 iOS 27；Expo Debug 构建的
+JS 由 Metro 提供，改主题/语法色无需重新编译原生工程。
+
 ## Offline composer drafts (Issue #7 / upstream #409, 2026-11-12)
+
+## Chat list overlap on iOS (2026-11-19)
+
+长会话出现用户气泡背景盖住后续回复、元信息重叠，且切换/滚动后仍可能保留。这不是
+Harness 消息内容、远程传输或 Markdown 特殊字符错位：目标会话 Host 原文完整，Secure
+Message 分片校验失败会断开连接而不是静默拼装；真机也确认第一条代码围栏、分隔符和编号
+列表可以完整渲染。真机复验另发现加载更早历史时 iOS Fabric 未保持旧视口，内容前置后
+把用户带到更靠下的位置。聊天主列表使用 `windowSize={2}`、
+`removeClippedSubviews={false}` 与稳定逐行 key；`use-chat-scroll.ts` 在历史加载前后记录
+内容高度和 offset，前置完成后按新增高度显式补偿，避免依赖 `maintainVisibleContentPosition`。
+2026-11-20 iPhone 15 复验：真实目标会话从尾部 16 条触发 `loadOlderHistory()` 后，
+视口保持在原阅读位置附近，未跳到会话末端；原气泡覆盖不再出现。远程原文、Markdown
+围栏/分隔符/编号列表渲染均正常。仍需继续验证切换会话往返后的长期稳定性。
+
+全局材质与动效契约见 `DESIGN.md`。导航使用前后景联动的阻尼运动；减弱动态效果时禁用位移与缩放。
+原生工程应从 `ios/DSHRemote.xcworkspace` 构建，直接构建 `.xcodeproj` 不会生成 Pods 模块。
+
+2026-11-20 实机回退记录：前后景路由缩放/左移曾造成整页持续偏出左边界，已完整撤回，
+`App.tsx` 的 `RouteLayer` 与抽屉动画保持原实现。不得把代码修改或单元测试当作显示问题
+已修复的唯一证据；本轮以 iPhone 15 真机截图验证了目标会话和暗色材质。
 
 聊天输入框的 `editable` 不再由连接状态决定：`chat-screen.tsx` 通过
 `chat/composer-gate.ts` 的 `composerEditable({ permissionSelecting, uploading })` 计算，

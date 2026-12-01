@@ -1,6 +1,7 @@
 import { createContext, useContext, useId, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react'
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -19,6 +20,7 @@ import { floatingShadow, radius, spacing, type } from './theme'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme, type ThemeColors } from './theme-context'
 import { useThemedStyles } from './use-themed-styles'
+import { usePressMotion } from './press-motion'
 import { strings as zhCN } from '../locales/i18n'
 
 export function Screen({ children, scroll = true, refreshing = false, onRefresh, scrollRef, fill = false }: {
@@ -181,7 +183,7 @@ export function TopBar({
         <View
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: scheme === 'dark' ? 'rgba(11, 13, 17, 0.72)' : 'rgba(248, 248, 248, 0.85)' }
+            { backgroundColor: scheme === 'dark' ? 'rgba(22, 22, 21, 0.94)' : 'rgba(245, 244, 240, 0.94)' }
           ]}
           pointerEvents="none"
         />
@@ -262,13 +264,17 @@ export function IconButton({ label, icon: Icon, onPress, disabled = false, tint,
   const { colors } = useTheme()
   const styles = useThemedStyles(createStyles)
   const inChip = useContext(FloatingChipContext)
+  const press = usePressMotion(0.88, filled ? 'light' : 'none')
   return (
+    <Animated.View style={[press.style, disabled && styles.pressDisabled]}>
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}
       hitSlop={hitSlop ?? (dense ? 4 : 8)}
       onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       style={({ pressed }) => [
         styles.iconButton,
         dense && styles.iconButtonDense,
@@ -278,8 +284,9 @@ export function IconButton({ label, icon: Icon, onPress, disabled = false, tint,
         disabled && styles.disabled,
       ]}
     >
-      <Icon size={dense || inChip ? 20 : 21} color={filled ? colors.white : tint ?? colors.ink} fill={fill ?? 'none'} strokeWidth={filled ? 2.2 : 1.9} />
+      <Icon size={dense || inChip ? 20 : 21} color={filled ? colors.white : tint ?? colors.ink} fill={fill ?? 'none'} strokeWidth={filled ? 2.3 : 2} />
     </Pressable>
+    </Animated.View>
   )
 }
 
@@ -295,13 +302,17 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', loadin
   const styles = useThemedStyles(createStyles)
   const buttonStyles = createButtonStyles(colors)
   const isDisabled = disabled || loading
+  const press = usePressMotion(0.96, variant === 'primary' || variant === 'inverse' || variant === 'danger' ? 'light' : 'selection')
   return (
+    <Animated.View style={[press.style, isDisabled && styles.pressDisabled]}>
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       style={({ pressed }) => [
         styles.button,
         buttonStyles[variant],
@@ -314,6 +325,7 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', loadin
         : Icon !== undefined && <Icon size={19} color={variant === 'inverse' ? colors.onInverse : variant === 'primary' || variant === 'danger' ? colors.white : colors.ink} />}
       <Text style={[styles.buttonText, (variant === 'primary' || variant === 'danger') && styles.buttonTextOnColor, variant === 'inverse' && { color: colors.onInverse }]}>{label}</Text>
     </Pressable>
+    </Animated.View>
   )
 }
 
@@ -580,8 +592,8 @@ function createStyles(colors: ThemeColors) {
     topBarBlurred: { backgroundColor: 'transparent', borderBottomWidth: 0 },
     topBarWithSubtitle: { minHeight: 68, paddingVertical: spacing.sm },
     topBarSide: { minWidth: 44, flexDirection: 'row', alignItems: 'center' },
-    // Floating chip: a white disc for one control, a capsule for several.
-    floatingChip: { minWidth: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.elevated, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.separator, ...floatingShadow(colors) },
+    // Header controls sit directly on the solid bar; the press state supplies the fill.
+    floatingChip: { minWidth: 44, height: 44, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
     topBarTrailing: { justifyContent: 'flex-end' },
     topBarActions: { paddingHorizontal: 2, gap: 0 },
     topBarTitles: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xs, gap: 1 },
@@ -604,11 +616,12 @@ function createStyles(colors: ThemeColors) {
     iconButtonPressed: { backgroundColor: colors.surfaceStrong },
     iconButtonFilled: { backgroundColor: colors.primary },
     iconButtonFilledPressed: { backgroundColor: colors.primaryPressed },
-    button: { minHeight: 50, paddingHorizontal: spacing.xl, borderRadius: radius.pill, flexDirection: 'row', gap: spacing.xs, alignItems: 'center', justifyContent: 'center' },
-    buttonPressed: { opacity: 0.82 },
+    button: { minHeight: 52, paddingHorizontal: spacing.xl, borderRadius: radius.pill, flexDirection: 'row', gap: spacing.xs, alignItems: 'center', justifyContent: 'center' },
+    buttonPressed: { opacity: 0.9 },
     buttonText: { ...type.bodyStrong, color: colors.ink },
     buttonTextOnColor: { color: colors.white },
     disabled: { opacity: 0.52 },
+    pressDisabled: { opacity: 0.52 },
     field: { gap: 7 },
     fieldLabel: { ...type.smallStrong, color: colors.ink },
     input: { minHeight: 52, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, backgroundColor: colors.surface, ...type.body, color: colors.ink },
@@ -654,7 +667,7 @@ function createStyles(colors: ThemeColors) {
     skeletonText: { width: '78%', height: 11, borderRadius: 4, backgroundColor: colors.surface },
     successNotice: { padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.successSoft, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
     successNoticeText: { ...type.small, color: colors.ink, flex: 1 },
-    groupCard: { borderRadius: radius.xl, backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.separator, overflow: 'hidden' },
+    groupCard: { borderRadius: radius.xl, backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, overflow: 'hidden' },
     groupCardRaised: { borderRadius: radius.xl, backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.separator, ...floatingShadow(colors) },
     groupCardClip: { borderRadius: radius.xl, overflow: 'hidden' },
     groupRow: { minHeight: 58, paddingLeft: spacing.md, flexDirection: 'row', alignItems: 'center' },

@@ -83,25 +83,25 @@ export interface ThemeColors {
   onPrimary?: string
 }
 
-// DeepSeek palette: ink #0F0F0F, DeepSeek blue (#4D6BFE) accents, white cards (#FFFFFF)
-// on a soft canvas (#F8F8F8) with #EDEDED hairline dividers and #59606D readable muted text.
+// DeepSeek blue accents on a warm, paper-weight canvas: solid white surfaces sit on
+// #F5F4F0 with warm #E5E3DD dividers, so layers read as stacked material, not stickers.
 export const lightColors: ThemeColors = {
-  background: '#F8F8F8',
+  background: '#F5F4F0',
   surface: '#FFFFFF',
   card: '#FFFFFF',
   cardOpaque: '#FFFFFF',
-  surfaceStrong: '#ECEFF4',
+  surfaceStrong: '#EAE8E3',
   grouped: '#FFFFFF',
   elevated: '#FFFFFF',
-  ink: '#0F0F0F',
-  muted: '#59606D',
-  subtle: '#B9B9BB',
+  ink: '#141413',
+  muted: '#5C5B57',
+  subtle: '#A8A6A0',
   primary: '#4D6BFE',
   primaryPressed: '#3A56E6',
   primarySoft: '#EBEFFF',
   accent: '#4D6BFE',
   accentSoft: '#EBEFFF',
-  inverse: '#0F0F0F',
+  inverse: '#141413',
   onInverse: '#FFFFFF',
   success: '#1E8449',
   successSoft: '#E2F3E9',
@@ -109,57 +109,57 @@ export const lightColors: ThemeColors = {
   warningSoft: '#FBEFD5',
   danger: '#C2362F',
   dangerSoft: '#FBE7E5',
-  border: '#EDEDED',
-  separator: '#EDEDED',
-  disabled: '#B3B9C4',
+  border: '#E3E1DB',
+  separator: '#E8E6E0',
+  disabled: '#B5B3AD',
   white: '#FFFFFF',
-  scrim: 'rgba(15, 15, 15, 0.40)',
-  modalBackdrop: 'rgba(15, 15, 15, 0.42)',
-  menuDismiss: 'rgba(15, 15, 15, 0.14)',
-  shadow: '#1A2638',
-  userBubble: '#ECEFF5',
-  toolSurface: '#F2F4F8',
-  codeSurface: '#F6F8FB',
-  codeHeader: '#EDF1F7',
+  scrim: 'rgba(20, 20, 19, 0.36)',
+  modalBackdrop: 'rgba(20, 20, 19, 0.44)',
+  menuDismiss: 'rgba(20, 20, 19, 0.16)',
+  shadow: '#2A2117',
+  userBubble: '#EBE9E3',
+  toolSurface: '#EFEDE8',
+  codeSurface: '#F3F2EE',
+  codeHeader: '#EAE8E2',
   onPrimary: '#FFFFFF',
 }
 
 export const darkColors: ThemeColors = {
-  background: '#0B0D11',
-  surface: '#161A21',
-  card: 'rgba(255, 255, 255, 0.05)',
-  cardOpaque: '#17191D',
-  surfaceStrong: '#232832',
-  grouped: 'rgba(255, 255, 255, 0.05)',
-  elevated: '#1D222B',
-  ink: '#F2F4F7',
-  muted: '#A2A9B6',
-  subtle: '#7A8291',
+  background: '#161615',
+  surface: '#21211F',
+  card: '#1F1F1D',
+  cardOpaque: '#1F1F1D',
+  surfaceStrong: '#2C2C29',
+  grouped: '#1F1F1D',
+  elevated: '#262624',
+  ink: '#F3F2EE',
+  muted: '#A8A69F',
+  subtle: '#7C7A74',
   primary: '#6F89FF',
   primaryPressed: '#5672F5',
   primarySoft: '#19213F',
   accent: '#6F89FF',
   accentSoft: '#19213F',
-  inverse: '#F2F4F7',
-  onInverse: '#0B0D11',
+  inverse: '#F3F2EE',
+  onInverse: '#161615',
   success: '#4CC07D',
   successSoft: '#122A1D',
   warning: '#E0A53A',
   warningSoft: '#2C2312',
   danger: '#F2736C',
   dangerSoft: '#2E1618',
-  border: '#2B313C',
-  separator: '#252B35',
-  disabled: '#4E5562',
+  border: '#363532',
+  separator: '#2D2C29',
+  disabled: '#55534E',
   white: '#FFFFFF',
-  scrim: 'rgba(0, 0, 0, 0.58)',
+  scrim: 'rgba(0, 0, 0, 0.55)',
   modalBackdrop: 'rgba(0, 0, 0, 0.62)',
   menuDismiss: 'rgba(0, 0, 0, 0.45)',
   shadow: '#000000',
-  userBubble: '#1E2430',
-  toolSurface: '#141820',
-  codeSurface: '#131720',
-  codeHeader: '#1B212E',
+  userBubble: '#2C2C29',
+  toolSurface: '#1B1B19',
+  codeSurface: '#1B1B19',
+  codeHeader: '#242422',
   onPrimary: '#FFFFFF',
 }
 
@@ -252,8 +252,8 @@ export const CHAT_ACCENT_SWATCHES: Record<ChatAccentPreset, {
     dark: { primary: '#F59E0B', primaryPressed: '#D97706', primarySoft: '#33240E', onPrimary: '#1A1104' },
   },
   graphite: {
-    light: { primary: '#27272A', primaryPressed: '#18181B', primarySoft: '#ECEEF2', onPrimary: '#FFFFFF' },
-    dark: { primary: '#E4E4E7', primaryPressed: '#D4D4D8', primarySoft: '#272A32', onPrimary: '#0B0D11' },
+    light: { primary: '#27272A', primaryPressed: '#18181B', primarySoft: '#EAE8E3', onPrimary: '#FFFFFF' },
+    dark: { primary: '#E4E4E7', primaryPressed: '#D4D4D8', primarySoft: '#2C2C29', onPrimary: '#161615' },
   },
 }
 
@@ -386,11 +386,14 @@ export const radius = {
   pill: 999,
 } as const
 
-/** Soft lift for floating controls (header chips, cards, composer). */
+/**
+ * Lift for floating material. `low` grounds cards and the composer on the
+ * canvas; `high` is for sheets and panels that sit a full layer above.
+ */
 export function floatingShadow(colors: { shadow: string }, strength: 'low' | 'high' = 'low') {
   return strength === 'high'
-    ? { shadowColor: colors.shadow, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 16, elevation: 6 }
-    : { shadowColor: colors.shadow, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 2 }
+    ? { shadowColor: colors.shadow, shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.22, shadowRadius: 32, elevation: 12 }
+    : { shadowColor: colors.shadow, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.10, shadowRadius: 12, elevation: 3 }
 }
 
 /** Soft brand glow for prominent floating call-to-action pills (e.g. create session). */

@@ -392,7 +392,6 @@ export function ChatScreen({
     session, messages, visibleMessages, visibleSections, memoryScope, memoryKey,
     panelOpen, historyLoadingOlder, busy, setTrajectory,
   })
-
   const { colors } = useTheme()
   const styles = useThemedStyles(createStyles)
   // Landscape phones are short: keep the composer compact when the IME is up
@@ -1218,18 +1217,18 @@ export function ChatScreen({
           initialNumToRender={6}
           maxToRenderPerBatch={6}
           updateCellsBatchingPeriod={16}
-          windowSize={7}
-          removeClippedSubviews
+          windowSize={2}
+          removeClippedSubviews={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           onLayout={onListLayout}
           onContentSizeChange={onListContentSizeChange}
           onScroll={onListScroll}
           onViewableItemsChanged={viewability}
+          maintainVisibleContentPosition={{minIndexForVisible: 0}}
           onScrollToIndexFailed={info => {
             listRef.current?.scrollToOffset({offset: Math.max(0, info.averageItemLength * info.index), animated: false})
           }}
-          maintainVisibleContentPosition={{minIndexForVisible: 0}}
           scrollEventThrottle={16}
           onScrollBeginDrag={onScrollBeginDrag}
           onScrollEndDrag={onListDragEnd}
