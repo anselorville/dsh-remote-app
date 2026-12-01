@@ -1,3 +1,13 @@
+## Relay sync encoding check (2026-12-01)
+
+针对「relay 同步消息时编码有问题」的怀疑做了端到端字节比对，未发现编码损坏：
+12 KB 多字节消息（中文、组合字符、RTL、ZWJ emoji）发送后，Host 会话文件中的文本与输入
+完全一致；重新打开会话走历史同步后，App 复制出的文本仍与 Host 原文逐字节相同；全机
+`~/.dsh/sessions` 扫描无 `Ã/ä¸/æ–‡/ðŸ` 等乱码。客户端用
+`TextDecoder('utf-8', { fatal: true })` 解码，WebRTC 分片按字节切分并在解码前重组，
+因此多字节字符不会被分片截断。唯一实测丢失的是文本中间的 U+FEFF（BOM）：iOS 输入框
+在发送前就把它去掉了（输入框长度比原文少 1 个 UTF-16 code unit），与 relay 无关。
+
 ## Markdown in content-sized user bubbles (2026-12-01)
 
 用户气泡宽度由内容决定（`userBlock` 为 `alignSelf: flex-end`），这一前提会破坏两类
