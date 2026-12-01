@@ -416,7 +416,9 @@ function MessageBubble({ item, compact, artifacts, editedFiles, onFilePress, onS
         ) : (
           hasVisibleMessageText(body) && (
             <View style={styles.userMarkdownWrap}>
-              <NativeMarkdown text={body} colors={userBubble ? bubblePalette : isSolid ? solidPalette : softBubblePalette} />
+              {/* The bubble is sized by its content: a scrolling code block would
+                  inflate it and stop painting, so user bubbles wrap code lines. */}
+              <NativeMarkdown wrapCode text={body} colors={userBubble ? bubblePalette : isSolid ? solidPalette : softBubblePalette} />
             </View>
           )
         )}

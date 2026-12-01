@@ -14,6 +14,13 @@ import { resolveChatMetrics } from './theme'
 import { DARK_CODE_PALETTE, highlightCode, LIGHT_CODE_PALETTE } from './syntax-highlight'
 import { IconWrapFill, IconNowrapFill, IconCopyOutline, IconCheckOutline } from './dsh-icons'
 
+/**
+ * User bubbles shrink to their content. A horizontal ScrollView in that context
+ * inflates the bubble to the width of the longest code line and stops painting,
+ * so those callers default code blocks to wrapped lines.
+ */
+export const codeBlockWrapContext = React.createContext(false)
+
 export interface CodeBlockProps {
   code: string
   language?: string
@@ -25,11 +32,12 @@ const COPY_RESET_MS = 2000
 
 export const CodeBlockView = memo(function CodeBlockView({ code, language, style }: CodeBlockProps) {
   const { colors, scheme, density, appearance } = useTheme()
+  const defaultWrap = React.useContext(codeBlockWrapContext)
   const isCompact = density === 'compact'
   const metrics = resolveChatMetrics(density, appearance)
   const useDarkCode = appearance.codeTheme === 'dark' || (appearance.codeTheme === 'auto' && scheme === 'dark')
   const palette = useDarkCode ? DARK_CODE_PALETTE : LIGHT_CODE_PALETTE
-  const [wrap, setWrap] = useState<boolean>(false)
+  const [wrap, setWrap] = useState<boolean>(defaultWrap)
   const [copied, setCopied] = useState<boolean>(false)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 

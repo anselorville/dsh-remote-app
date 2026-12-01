@@ -223,10 +223,13 @@ export function createMarkdownStyles(
       checkboxUnchecked: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, marginRight: isCompact ? 6 : 8, marginTop: isCompact ? 3 : 4 },
       rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginVertical: isCompact ? spacing.sm : spacing.md },
       tableContainer: { alignSelf: 'stretch', marginVertical: isCompact ? 6 : 8 },
-      tableScrollContent: { minWidth: '100%' },
-      table: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, borderRadius: radius.sm, overflow: 'hidden', minWidth: '100%' },
-      tableRow: { flexDirection: 'row', minWidth: '100%' },
-      tableCell: { flex: 1, minWidth: isCompact ? 80 : 96, paddingHorizontal: isCompact ? 8 : 12, paddingVertical: isCompact ? 6 : 8, borderRightWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border, justifyContent: 'center' },
+      // A horizontal ScrollView inside a content-sized container (user bubble)
+      // reports a size but never paints its children on iOS, leaving a blank
+      // block. Lay the table out as a plain grid instead and let cells share
+      // the available width.
+      table: { alignSelf: 'stretch', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, borderRadius: radius.sm, overflow: 'hidden' },
+      tableRow: { flexDirection: 'row' },
+      tableCell: { flexGrow: 1, flexShrink: 1, minWidth: isCompact ? 56 : 64, paddingHorizontal: isCompact ? 8 : 12, paddingVertical: isCompact ? 6 : 8, borderRightWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border, justifyContent: 'center' },
       tableHeader: { backgroundColor: colors.surfaceStrong },
       tableHeaderText: { ...t.smallStrong, fontWeight: '600', color: colors.ink },
       tableText: { ...t.small, color: colors.ink },
@@ -303,10 +306,9 @@ export function createMarkdownStyles(
     checkboxUnchecked: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, marginRight: 8, marginTop: Math.max(3, Math.round((m.bodyLineHeight - 16) / 2)) },
     rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginVertical: m.headingTopGap },
     tableContainer: { alignSelf: 'stretch', marginVertical: m.paragraphGap },
-    tableScrollContent: { minWidth: '100%' },
-    table: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, borderRadius: radius.sm, overflow: 'hidden', minWidth: '100%' },
-    tableRow: { flexDirection: 'row', minWidth: '100%' },
-    tableCell: { flex: 1, minWidth: isCompact ? 80 : 96, paddingHorizontal: isCompact ? 9 : 12, paddingVertical: isCompact ? 7 : 9, borderRightWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border, justifyContent: 'center' },
+    table: { alignSelf: 'stretch', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, borderRadius: radius.sm, overflow: 'hidden' },
+    tableRow: { flexDirection: 'row' },
+    tableCell: { flexGrow: 1, flexShrink: 1, minWidth: isCompact ? 56 : 64, paddingHorizontal: isCompact ? 9 : 12, paddingVertical: isCompact ? 7 : 9, borderRightWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border, justifyContent: 'center' },
     tableHeader: { backgroundColor: colors.surfaceStrong },
     tableHeaderText: { ...t.smallStrong, fontSize: Math.max(12.5, m.bodyFontSize - 1.5), fontWeight: '600', color: colors.ink },
     tableText: { ...t.small, fontSize: Math.max(12.5, m.bodyFontSize - 1.5), lineHeight: Math.round(Math.max(12.5, m.bodyFontSize - 1.5) * 1.45), color: colors.ink },

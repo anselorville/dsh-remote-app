@@ -2,7 +2,7 @@ import { ChatImageView } from './chat-image'
 import { chatImageWorkspacePath } from '../services/chat-image-loader'
 import { createContext, memo, useContext, useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import MarkdownIt from 'markdown-it'
 import type { Token } from 'markdown-it'
@@ -14,7 +14,7 @@ import { MermaidBlock } from './mermaid/mermaid-block'
 import { useTheme } from './theme-context'
 import type { ThemeColors } from './theme-context'
 import { useThemedStyles } from './use-themed-styles'
-import { CodeBlockView } from './code-block'
+import { CodeBlockView, codeBlockWrapContext } from './code-block'
 import { PresentedFileGroup } from './file-card'
 import { QuotePreview } from './quote-preview'
 import { DshLinkIcon, classifyDshLinkPath } from './dsh-icons'
@@ -109,7 +109,7 @@ function extractReferencedFiles(nodes: MarkdownNode[]): { path: string; name?: s
   return files
 }
 
-export const NativeMarkdown = memo(function NativeMarkdown({ text, colors: palette }: { text: string; colors?: ThemeColors }) {
+export const NativeMarkdown = memo(function NativeMarkdown({ text, colors: palette, wrapCode = false }: { text: string; colors?: ThemeColors; wrapCode?: boolean }) {
   const theme = useTheme()
   // A caller can paint one block on a dark surface (a user bubble) without touching the theme.
   const colors = palette ?? theme.colors
@@ -123,10 +123,12 @@ export const NativeMarkdown = memo(function NativeMarkdown({ text, colors: palet
   const referencedFiles = useMemo(() => extractReferencedFiles(nodes), [nodes])
 
   return (
-    <View style={styles.container}>
-      {nodes.map(node => renderBlockCached(node, styles, colors, onLinkPress))}
-      <PresentedFileGroup files={referencedFiles} onFilePress={onLinkPress} />
-    </View>
+    <codeBlockWrapContext.Provider value={wrapCode}>
+      <View style={styles.container}>
+        {nodes.map(node => renderBlockCached(node, styles, colors, onLinkPress))}
+        <PresentedFileGroup files={referencedFiles} onFilePress={onLinkPress} />
+      </View>
+    </codeBlockWrapContext.Provider>
   )
 })
 
@@ -328,18 +330,11 @@ function renderBlock(node: MarkdownNode, styles: MarkdownStyles, colors: ThemeCo
   if (token.type === 'hr') return <View key={key} style={styles.rule} />
   if (token.type === 'table_open') {
     return (
-      <ScrollView
-        key={key}
-        horizontal
-        nestedScrollEnabled
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.tableScrollContent}
-        style={styles.tableContainer}
-      >
+      <View key={key} style={styles.tableContainer}>
         <View style={styles.table}>
           {children.map(child => renderBlock(child, styles, colors, onLinkPress))}
         </View>
-      </ScrollView>
+      </View>
     )
   }
   if (token.type === 'thead_open' || token.type === 'tbody_open') return <View key={key}>{children.map(child => renderBlock(child, styles, colors, onLinkPress))}</View>

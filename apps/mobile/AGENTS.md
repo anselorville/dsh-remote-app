@@ -1,12 +1,24 @@
-## Markdown list overflow in user bubbles (2026-12-01)
+## Markdown in content-sized user bubbles (2026-12-01)
 
-用户气泡宽度由内容决定（`userBlock` 为 `alignSelf: flex-end`）。Markdown 列表项原先的
-`listContent: { flex: 1 }` 在 Yoga 中 flexBasis 为 0，父级没有确定宽度时内容列会塌成 0，
-列表文字逐字换行并被气泡裁切（真机截图里的「1. G/o/o/gl/e」）。改为
-`flexGrow: 1, flexShrink: 1`，保留自动 basis 让文字先贡献测量宽度，再和 marker 分配
-剩余空间。已在 iPhone 15 / iOS 26.5 模拟器用编号列表、带超长路径的 bullet 列表和
-inline code 复验。注意：表格在用户气泡里仍是独立问题（横向 ScrollView 在自适应宽度
-气泡中不可见），本轮未改，需要单独设计。
+用户气泡宽度由内容决定（`userBlock` 为 `alignSelf: flex-end`），这一前提会破坏两类
+Markdown 布局，症状相同：内容区在无障碍树里消失、气泡变成一个大空白块。
+
+1. `listContent: { flex: 1 }`：flexBasis 为 0，父级没有确定宽度时内容列塌成 0，列表文字
+   逐字换行并被气泡裁切（真机截图里的「1. G/o/o/gl/e」）。改为
+   `flexGrow: 1, flexShrink: 1`，保留自动 basis 让文字先贡献测量宽度，再和 marker 分配
+   剩余空间。
+2. 横向 `ScrollView`（表格、代码块）：在自适应宽度气泡里 `onLayout` 能报出正确尺寸，
+   但子节点永远不会被绘制；长代码行还会把气泡撑得比屏幕更宽，整条消息因此不可见。
+   - 表格改为普通 `View` 网格（`table` 不再包 ScrollView，单元格
+     `flexGrow/flexShrink + minWidth 56/64`），列宽共享可用宽度并换行。
+   - 代码块通过 `codeBlockWrapContext` 在用户气泡里默认换行（
+     `NativeMarkdown wrapCode`），助手消息仍保留横向滚动与手动换行按钮。
+
+已在 iPhone 15 / iOS 26.5 模拟器复验：`项目名称与路径对照`（advance-clash，2 列表格与
+长路径）、`飞书发送监控与探针节点组`（bullet + 长路径 + inline code）、新会话里的 5 列表格
+和「引用 / 任务列表 / 编号 + 链接 / 围栏代码块」混合消息，以及助手回复的 5 列表格。
+纯 JS 改动，dev build reload 即生效；独立包需重新打包。宽表格（≥5 列）现在换行而不是
+横向滚动，列数极多时 `overflow: hidden` 会裁掉末尾列。
 
 ## Warm material verification on iPhone 15 (2026-11-30)
 

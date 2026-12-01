@@ -68,34 +68,54 @@ describe('chat session typography and rich components', () => {
     })
   })
 
-  describe('table horizontal scroll container and column alignment', () => {
-    it('table has horizontal scroll container and non-crushing cell bounds', () => {
+  describe('table layout inside content-sized bubbles', () => {
+    // A horizontal ScrollView reports its layout inside a shrink-wrapped user
+    // bubble but never paints its children on iOS, so tables must be a plain
+    // grid. Cells keep an automatic flex basis (never `flex: 1`) so they can
+    // wrap instead of collapsing to zero width.
+    it('lays tables out as a plain grid without a scroll container', () => {
       const stdStyles = createStyles(lightColors, 'standard')
       const compactStyles = createStyles(lightColors, 'compact')
 
-      // Scroll container properties
       expect(stdStyles.tableContainer.alignSelf).toBe('stretch')
-      expect(stdStyles.tableScrollContent.minWidth).toBe('100%')
+      expect(stdStyles).not.toHaveProperty('tableScrollContent')
+      expect(stdStyles.table.alignSelf).toBe('stretch')
+      expect(stdStyles.tableRow.flexDirection).toBe('row')
 
-      // Standard cell min-width and padding
-      expect(stdStyles.tableCell.flex).toBe(1)
-      expect(stdStyles.tableCell.minWidth).toBe(96)
+      for (const styles of [stdStyles, compactStyles]) {
+        expect((styles.tableCell as { flex?: number }).flex).toBeUndefined()
+        expect(styles.tableCell.flexGrow).toBe(1)
+        expect(styles.tableCell.flexShrink).toBe(1)
+      }
+    })
+
+    it('keeps list text on an automatic basis inside content-sized bubbles', () => {
+      for (const density of ['standard', 'compact'] as const) {
+        const styles = createStyles(lightColors, density)
+        // `flex: 1` is flexBasis 0: inside a shrink-wrapped bubble the text
+        // column collapses and wraps one character per line.
+        expect((styles.listContent as { flex?: number }).flex).toBeUndefined()
+        expect(styles.listContent.flexGrow).toBe(1)
+        expect(styles.listContent.flexShrink).toBe(1)
+      }
+    })
+
+    it('keeps a readable column floor that fits a user bubble', () => {
+      const stdStyles = createStyles(lightColors, 'standard')
+      const compactStyles = createStyles(lightColors, 'compact')
+
+      expect(stdStyles.tableCell.minWidth).toBe(64)
       expect(stdStyles.tableCell.paddingHorizontal).toBe(12)
       expect(stdStyles.tableCell.paddingVertical).toBe(8)
       expect(stdStyles.tableHeader.backgroundColor).toBe(lightColors.surfaceStrong)
 
-      // Compact cell min-width and padding
-      expect(compactStyles.tableCell.flex).toBe(1)
-      expect(compactStyles.tableCell.minWidth).toBe(80)
+      expect(compactStyles.tableCell.minWidth).toBe(56)
       expect(compactStyles.tableCell.paddingHorizontal).toBe(8)
       expect(compactStyles.tableCell.paddingVertical).toBe(6)
-    })
 
-    it('table row spans full width so all cells in each row align vertically across columns', () => {
-      const stdStyles = createStyles(lightColors, 'standard')
-      expect(stdStyles.table.minWidth).toBe('100%')
-      expect(stdStyles.tableRow.minWidth).toBe('100%')
-      expect(stdStyles.tableRow.flexDirection).toBe('row')
+      // iPhone 15 chat width is 393; a bubble may use 86% of it. Five columns
+      // must still fit inside that width so nothing is clipped.
+      expect((compactStyles.tableCell.minWidth as number) * 5).toBeLessThan(393 * 0.86)
     })
 
     it('dark theme table correctly uses theme-specific surface and borders', () => {
