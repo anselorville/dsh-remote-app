@@ -1,3 +1,13 @@
+## Markdown list overflow in user bubbles (2026-12-01)
+
+用户气泡宽度由内容决定（`userBlock` 为 `alignSelf: flex-end`）。Markdown 列表项原先的
+`listContent: { flex: 1 }` 在 Yoga 中 flexBasis 为 0，父级没有确定宽度时内容列会塌成 0，
+列表文字逐字换行并被气泡裁切（真机截图里的「1. G/o/o/gl/e」）。改为
+`flexGrow: 1, flexShrink: 1`，保留自动 basis 让文字先贡献测量宽度，再和 marker 分配
+剩余空间。已在 iPhone 15 / iOS 26.5 模拟器用编号列表、带超长路径的 bullet 列表和
+inline code 复验。注意：表格在用户气泡里仍是独立问题（横向 ScrollView 在自适应宽度
+气泡中不可见），本轮未改，需要单独设计。
+
 ## Warm material verification on iPhone 15 (2026-11-30)
 
 本轮在 iPhone 15 / iOS 26.5 模拟器完成未提交的材质改版验收：设置页与「会话排版与配色」

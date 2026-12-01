@@ -214,7 +214,11 @@ export function createMarkdownStyles(
       list: { gap: isCompact ? 2 : 3, marginBottom: isCompact ? 6 : 8 },
       listItem: { flexDirection: 'row', alignItems: 'flex-start' },
       listMarker: { ...t.body, color: colors.muted, width: isCompact ? 22 : 26 },
-      listContent: { flex: 1 },
+      // Intrinsic-width containers (user bubbles) collapse a `flex: 1` child
+      // (flexBasis 0) to zero, wrapping the item text one character per line.
+      // Keep the automatic basis so the text contributes its measured width,
+      // then let grow/shrink share the row with the marker.
+      listContent: { flexGrow: 1, flexShrink: 1 },
       checkboxChecked: { width: 16, height: 16, borderRadius: 4, alignItems: 'center', justifyContent: 'center' as const, marginRight: isCompact ? 6 : 8, marginTop: isCompact ? 3 : 4 },
       checkboxUnchecked: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, marginRight: isCompact ? 6 : 8, marginTop: isCompact ? 3 : 4 },
       rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginVertical: isCompact ? spacing.sm : spacing.md },
@@ -294,7 +298,7 @@ export function createMarkdownStyles(
     list: { gap: m.listGap, marginBottom: m.paragraphGap },
     listItem: { flexDirection: 'row', alignItems: 'flex-start' },
     listMarker: { ...t.body, fontSize: m.bodyFontSize, lineHeight: m.bodyLineHeight, color: colors.muted, width: isCompact ? 22 : 26 },
-    listContent: { flex: 1 },
+    listContent: { flexGrow: 1, flexShrink: 1 },
     checkboxChecked: { width: 16, height: 16, borderRadius: 4, alignItems: 'center', justifyContent: 'center' as const, marginRight: 8, marginTop: Math.max(3, Math.round((m.bodyLineHeight - 16) / 2)) },
     checkboxUnchecked: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, marginRight: 8, marginTop: Math.max(3, Math.round((m.bodyLineHeight - 16) / 2)) },
     rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginVertical: m.headingTopGap },
