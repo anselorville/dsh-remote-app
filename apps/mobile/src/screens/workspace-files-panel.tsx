@@ -54,6 +54,7 @@ export function WorkspaceFilesPanel({ sessionId, initialFile, onClose }: { sessi
   const [binary, setBinary] = useState<Awaited<ReturnType<typeof loadWorkspacePreview>>>()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string>()
+  const [unsupportedPreview, setUnsupportedPreview] = useState(false)
   const [revision, setRevision] = useState(0)
   const [fileBytes, setFileBytes] = useState<number>()
   const tooLargeToSave = fileBytes !== undefined && fileBytes > MAX_DOWNLOAD_BYTES
@@ -223,6 +224,7 @@ export function WorkspaceFilesPanel({ sessionId, initialFile, onClose }: { sessi
     setPage(undefined)
     setBinary(undefined)
     setListing(undefined)
+    setUnsupportedPreview(false)
     const run = async () => {
       const tools = requireSessionTools(sessionId)
       if (file === undefined) {
@@ -237,9 +239,14 @@ export function WorkspaceFilesPanel({ sessionId, initialFile, onClose }: { sessi
       } else if (kind === 'unsupported') {
         // Linked paths can be folders; the stat endpoint does not report the
         // type, so an unclassifiable path falls back to a directory listing.
-        const result = await tools.listFiles(sessionId, file, controller.signal)
-        // listFiles only succeeds for a directory; reopen it as the listing path.
-        if (!controller.signal.aborted && result !== undefined) { setPath(file.replace(/\/+$/u, '')); setFile(undefined) }
+        try {
+          const result = await tools.listFiles(sessionId, file, controller.signal)
+          // listFiles only succeeds for a directory; reopen it as the listing path.
+          if (!controller.signal.aborted && result !== undefined) { setPath(file.replace(/\/+$/u, '')); setFile(undefined) }
+        } catch (e) {
+          if (controller.signal.aborted) return
+          setUnsupportedPreview(true)
+        }
       }
     }
     void run().catch(e => { if (!controller.signal.aborted) setError(sessionToolsError(e)) })
@@ -262,8 +269,9 @@ export function WorkspaceFilesPanel({ sessionId, initialFile, onClose }: { sessi
     else if (path !== '') setPath(path.split('/').slice(0, -1).join('/'))
     else onClose()
   }
+  const fileName = file === undefined ? undefined : file.split(/[\\/]/u).pop()
   return <BlurHeaderFrame inset header={<TopBar
-    title={t.tools.files}
+    title={fileName ?? t.tools.files}
     onBack={back}
     action={<>
       {file === undefined && path === '' && (uploading
@@ -276,9 +284,19 @@ export function WorkspaceFilesPanel({ sessionId, initialFile, onClose }: { sessi
     </>}
   />}>
     <View style={styles.toolbar}>
-      <ScrollView style={styles.pathScroll} nestedScrollEnabled><Text selectable style={[styles.pathLabel, { color: colors.ink }]}>{file ?? (path || t.tools.root)}</Text></ScrollView>
+      <ScrollView style={styles.pathScroll} nestedScrollEnabled>
+        <Text selectable numberOfLines={1} style={[styles.pathLabel, { color: colors.muted }]}>
+          {file !== undefined && fileName !== undefined
+            ? (() => {
+                const directory = file.slice(0, Math.max(0, file.length - fileName.length)).replace(/[/\\]$/u, '')
+                return directory.length > 0 && directory !== '.'
+                  ? <>{directory}<Text style={{ color: colors.ink }}> / {fileName}</Text></>
+                  : t.tools.root
+              })()
+            : (path || t.tools.root)}
+        </Text>
+      </ScrollView>
     </View>
-    {file !== undefined && kind === 'unsupported' && <Text style={[styles.caption, { color: colors.muted }]}>{t.tools.previewUnsupported}</Text>}
     {file !== undefined && tooLargeToSave && <Text style={[styles.caption, { color: colors.muted }]}>{t.tools.downloadTooLarge}</Text>}
     {loading && <View style={styles.notice}><ActivityIndicator color={colors.primary} /><Text style={{ color: colors.muted }}>{kind === 'office' ? t.tools.officeLoading : t.tools.previewLoading}</Text></View>}
     {error && <View style={styles.notice}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text><Button label={t.tools.retry} onPress={() => setRevision(v => v + 1)} /></View>}
@@ -295,17 +313,24 @@ export function WorkspaceFilesPanel({ sessionId, initialFile, onClose }: { sessi
         <Text style={[styles.path, { color: colors.ink }]}>{item.name}</Text>
       </Pressable>} />}
     {page && <>
-      <Text style={[styles.caption, { color: colors.muted }]}>{t.tools.readOnly} · {page.offset}–{page.offset + Math.max(0, page.lines - 1)}</Text>
-      <ScrollView ref={preview} style={styles.container} contentContainerStyle={markdown ? styles.markdown : undefined}>
+      {!markdown && <Text style={[styles.caption, { color: colors.muted }]}>{t.tools.readOnly} · {page.offset}–{page.offset + Math.max(0, page.lines - 1)}</Text>}
+      <ScrollView ref={preview} style={styles.container} contentContainerStyle={markdown ? styles.reader : styles.textReader}>
         {markdown
           ? <MarkdownLinkProvider><NativeMarkdown text={page.text} /></MarkdownLinkProvider>
-          : <ScrollView horizontal><Text selectable style={[styles.code, { color: colors.ink }]}>{page.text}</Text></ScrollView>}
+          : <Text selectable style={[styles.textFile, { color: colors.ink }]}>{page.text}</Text>}
       </ScrollView>
       <View style={styles.toolbar}>
         <Button label={t.tools.previous} variant="secondary" disabled={loading || offset <= 1} onPress={() => setOffset(Math.max(1, offset - 200))} />
         <Button label={t.tools.next} variant="secondary" disabled={loading || page.eof || page.lines === 0} onPress={() => setOffset(page.offset + page.lines)} />
       </View>
     </>}
+    {file !== undefined && unsupportedPreview && !loading && !error && (
+      <View style={styles.emptyState}>
+        <File color={colors.subtle} size={28} />
+        <Text style={[styles.emptyTitle, { color: colors.ink }]}>{fileName ?? file}</Text>
+        <Text style={[styles.emptyBody, { color: colors.muted }]}>{t.tools.previewUnsupported}</Text>
+      </View>
+    )}
     {binary && !error && <>
       <Text style={[styles.caption, { color: colors.muted }]}>{t.tools.readOnly}</Text>
       {binary.missingFonts.length > 0 && <Text style={[styles.caption, { color: colors.muted }]}>{t.tools.missingFonts(binary.missingFonts.join(', '))}</Text>}
@@ -321,7 +346,11 @@ const styles = StyleSheet.create({
   listContent: { paddingBottom: spacing.lg },
   path: { ...type.body, flex: 1 }, row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
   notice: { padding: spacing.md, gap: spacing.md }, caption: { ...type.caption, paddingHorizontal: spacing.md },
-  markdown: { padding: spacing.md },
-  code: { fontFamily: 'monospace', fontSize: 14, lineHeight: 21, padding: spacing.md },
+  reader: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 48, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  textReader: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 48, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  textFile: { fontFamily: 'monospace', fontSize: 13, lineHeight: 20 },
+  emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, padding: spacing.xl },
+  emptyTitle: { ...type.body, fontWeight: '600', textAlign: 'center' },
+  emptyBody: { ...type.caption, textAlign: 'center', maxWidth: 280 },
   image: { flex: 1, width: '100%', minHeight: 120 },
 })

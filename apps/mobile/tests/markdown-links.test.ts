@@ -12,6 +12,7 @@ vi.mock('react-native', () => ({
 }))
 
 import {
+  classifyMarkdownLink,
   createMarkdownParser,
   decodeSessionMentionUri,
   markdownFilePath,
@@ -131,6 +132,19 @@ describe('markdownFilePath', () => {
 
   it('returns absolute paths unchanged', () => {
     expect(markdownFilePath('/workspace/src/index.ts')).toBe('/workspace/src/index.ts')
+  })
+
+  it('opens absolute host paths as workspace references instead of blocking them', () => {
+    const link = classifyMarkdownLink('/data/repo/src/index.ts#L12', 'index.ts')
+    expect(link.kind).toBe('workspace')
+    expect(link.isBlocked).toBe(false)
+    expect(link.filePath).toBe('/data/repo/src/index.ts')
+    expect(link.fileLine).toBe(12)
+  })
+
+  it('does not treat UNC or traversal paths as workspace references', () => {
+    expect(classifyMarkdownLink('//server/share/file.ts', 'file.ts').isBlocked).toBe(true)
+    expect(classifyMarkdownLink('/data/repo/../../etc/passwd', 'passwd').isBlocked).toBe(true)
   })
 
   it('normalizes file: URLs', () => {

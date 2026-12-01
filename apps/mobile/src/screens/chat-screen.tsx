@@ -543,9 +543,15 @@ export function ChatScreen({
     // 3. Workspace file link
     const path = markdownFilePath(href)
     if (path === undefined) return
-    setFileLinkPath(path)
+    // Hosts address workspace files relative to the session workspace, so an
+    // absolute path from a reply has to drop the workspace root first.
+    const workspace = session === undefined
+      ? undefined
+      : workspaces?.find(candidate => candidate.sessionIds?.includes(session.sessionId))
+    const root = typeof workspace?.path === 'string' ? workspace.path.replace(/\/+$/u, '') : undefined
+    setFileLinkPath(root !== undefined && root.length > 0 && path.startsWith(`${root}/`) ? path.slice(root.length + 1) : path)
     setToolsMode('files')
-  }, [openSession, session?.backend, sessions, botTeamState?.bots, onBotModeChange, onSelectBot])
+  }, [openSession, session?.backend, session, sessions, workspaces, botTeamState?.bots, onBotModeChange, onSelectBot])
 
   const connected = connection.phase === 'connected' && !reconnectingSession
   const hasActiveChatItem = visibleMessages.some(isActiveChatItem)

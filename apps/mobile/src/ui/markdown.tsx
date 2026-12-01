@@ -400,7 +400,10 @@ function renderInline(tokens: Token[], styles: MarkdownStyles, prefix: string, o
     else if (token.type === 'text') output.push(token.content)
     else if (token.type === 'softbreak' || token.type === 'hardbreak') output.push('\n')
     else if (token.type === 'code_inline') {
-      const isMention = token.content.startsWith('/') || token.content.startsWith('@')
+      // Only @-mentions are tinted. Absolute paths used to match here, which
+      // turned every cited file path into a blue highlight — the loudest thing
+      // in a reply that names a dozen files.
+      const isMention = token.content.startsWith('@')
       output.push(<Text key={key} style={[styles.inlineCode, isMention && styles.mentionCode]}>{token.content}</Text>)
     }
     else if (token.type === 'image') {
@@ -457,10 +460,14 @@ function renderInline(tokens: Token[], styles: MarkdownStyles, prefix: string, o
             </Text>
           )
         } else {
+          // File and session references read as inline code, not as tinted
+          // hyperlinks: a reply can cite a dozen paths, and highlighting all of
+          // them buries the prose. Only real web links keep an underline + icon.
+          const isReference = linkInfo.kind === 'workspace' || linkInfo.kind === 'session'
           output.push(
             <Text
               key={key}
-              style={styles.link}
+              style={isReference ? styles.fileLink : styles.link}
               accessibilityRole="link"
               accessibilityLabel={
                 linkInfo.kind === 'external'
@@ -469,12 +476,12 @@ function renderInline(tokens: Token[], styles: MarkdownStyles, prefix: string, o
               }
               onPress={handlePress}
             >
-              {iconKind && (
+              {!isReference && iconKind && (
                 <View style={{ marginRight: 3, top: ['github', 'google', 'mdn', 'globe'].includes(iconKind) ? 2.5 : 1.8 }}>
-                  <DshLinkIcon kind={iconKind} size={14} color={styles.link.color} />
+                  <DshLinkIcon kind={iconKind} size={13} color={styles.linkExternalIcon.color} />
                 </View>
               )}
-              {iconKind ? ' ' : ''}
+              {!isReference && iconKind ? ' ' : ''}
               {linkInfo.kind === 'external' && linkInfo.displayText !== rawText && linkInfo.displayText.length > 0
                 ? linkInfo.displayText
                 : content}

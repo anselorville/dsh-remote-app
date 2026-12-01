@@ -401,6 +401,24 @@ export function classifyMarkdownLink(href: string, text: string): MarkdownLinkIn
     }
   }
 
+  // 4b. 远程工作区里的绝对路径（/data/...）。官方桌面实现只允许相对路径，但
+  // 远端 Host 的回复经常直接给出绝对路径；这里只把它解析成工作区文件引用，
+  // 点击走 Host 的 workspace 读取，不接触本机文件系统。
+  const absolutePath = parseAbsoluteWorkspaceLink(trimmedHref)
+  if (absolutePath) {
+    const iconKind = classifyDshLinkPath(absolutePath.path)
+    return {
+      kind: 'workspace',
+      rawHref,
+      safeHref: trimmedHref,
+      displayText: plainLabel,
+      isBlocked: false,
+      iconKind,
+      filePath: absolutePath.path,
+      fileLine: absolutePath.line,
+    }
+  }
+
   // 5. 引用来源角标（仅允许目标为空或合法页面内锚点，非锚点的非法目标绝不能借角标文本逃逸阻断）
   if (!trimmedHref || trimmedHref.startsWith('#')) {
     const citation = isCitationLink(trimmedText, trimmedHref)
@@ -597,4 +615,23 @@ export function createMarkdownParser(): MarkdownIt {
   const parser = new MarkdownIt({ html: false, linkify: true, breaks: true })
   installMath(parser)
   return parser
+}
+
+/** Absolute POSIX workspace path from a remote host: `/data/app/x.ts#L12`. */
+function parseAbsoluteWorkspaceLink(rawHref: string): { path: string; line?: number } | undefined {
+  const value = rawHref.trim()
+  if (!value.startsWith('/') || value.startsWith('//')) return undefined
+  if (/[\u0000-\u001F\u007F]/u.test(value)) return undefined
+  const hashIndex = value.indexOf('#')
+  const rawPath = hashIndex < 0 ? value : value.slice(0, hashIndex)
+  const lineMatch = hashIndex < 0 ? null : /^#L(\d+)(?:-L\d+)?$/u.exec(value.slice(hashIndex))
+  let path: string
+  try {
+    path = decodeURIComponent(rawPath)
+  } catch {
+    return undefined
+  }
+  if (path.split('/').includes('..')) return undefined
+  if (path.length <= 1) return undefined
+  return lineMatch ? { path, line: Number(lineMatch[1]) } : { path }
 }
