@@ -1,3 +1,23 @@
+## Claude DESIGN.md alignment (2026-12-02)
+
+对照浓缩版 Claude DESIGN.md 做了第二轮材质校准：
+
+- 画布回到 `#FAF9F5`，卡片改为「羊皮纸」`#EFE9DE`（而不是白卡）：卡片比画布深一档，
+  形成纸叠纸的层次；输入器/表面仍用 `#FFFDF9` 提亮。
+- 墨色统一为 `#141413`；新增 `brand: #CC785C` 只用于鲸鱼标识（按钮/链接继续用
+  `#A9502F` 保证 AA）。
+- Markdown 的一级/二级标题改用 Georgia（iOS）/ serif（Android），中文回落到系统黑体，
+  形成「衬线标题 + 无衬线正文」的编辑感。
+- 用户气泡加深到 `#E8E0CF`，与羊皮纸卡片拉开一档。
+
+### 行内 code / 文件链接的方角问题
+
+`README_CN.md` 这类行内 chip 的背景是直角矩形：iOS 把嵌套 `Text` 的 backgroundColor
+按整段文字矩形绘制，`borderRadius` / `overflow` 都不生效（Fabric 也一样）。本轮先去掉
+填充，行内 code 改为纯等宽、文件链接改为等宽 + 下划线，避免留下方角。要做真正的圆角
+行内背景，需要换成原生 Markdown 渲染器（T3Code 用的 `react-native-enriched-markdown`）
+或自研按行断行的 View 流式布局，属于独立工程。
+
 ## Surface pass 1–4 (2026-12-01)
 
 按顺序完成四块表面优化：

@@ -33,8 +33,8 @@ export interface SyntaxPalette {
 // Code surfaces follow the warm material palette; token hues stay semantic but
 // are deepened so every kind clears 4.5:1 against its background.
 export const LIGHT_CODE_PALETTE: SyntaxPalette = {
-  background: '#F5F1E8',
-  headerBackground: '#EDE8DD',
+  background: '#F6F2E9',
+  headerBackground: '#EDE6D8',
   border: '#E3DED3',
   headerText: '#6B675F',
   plain: '#2A2622',

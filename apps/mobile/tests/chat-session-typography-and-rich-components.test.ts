@@ -5,6 +5,7 @@ vi.mock('react-native', () => ({
     create: (styles: any) => styles,
     hairlineWidth: 1,
   },
+  Platform: { OS: 'ios', select: (options: Record<string, unknown>) => options.ios },
 }))
 
 import { lightColors, darkColors } from '../src/ui/theme'
@@ -60,11 +61,14 @@ describe('chat session typography and rich components', () => {
       expect(ratio).toBeLessThanOrEqual(1.65)
     })
 
-    it('inline code has padded pill background with rounded corners', () => {
+    it('inline code stays monospace without a filled chip', () => {
+      // iOS paints a nested Text background as a plain rectangle; borderRadius
+      // is ignored, so the chip leaned on typography instead of a fill.
       const styles = createStyles(lightColors, 'standard')
-      expect(styles.inlineCode.borderRadius).toBe(4)
-      expect(styles.inlineCode.paddingHorizontal).toBe(5)
-      expect(styles.inlineCode.fontFamily).toBe('monospace')
+      const inlineCode = styles.inlineCode as { backgroundColor?: string; borderRadius?: number; fontFamily?: string }
+      expect(inlineCode.fontFamily).toBe('monospace')
+      expect(inlineCode.backgroundColor).toBeUndefined()
+      expect(inlineCode.borderRadius).toBeUndefined()
     })
   })
 

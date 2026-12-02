@@ -347,7 +347,7 @@ function AssistantIdentity() {
   return (
     <View style={styles.assistantIdentity} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Svg width={14} height={10} viewBox={`0 0 ${FISH_LOGO_VIEWBOX.width} ${FISH_LOGO_VIEWBOX.height}`} accessible={false}>
-        <Path d={FISH_LOGO_PATH} fill={colors.primary} />
+        <Path d={FISH_LOGO_PATH} fill={colors.brand ?? colors.primary} />
       </Svg>
       <Text style={styles.assistantIdentityLabel}>{label}</Text>
     </View>
