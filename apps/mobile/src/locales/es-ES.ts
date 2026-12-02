@@ -674,7 +674,7 @@ const esES = {
     lineSpacing: "Interlineado y párrafos", lineSpacingTight: "Compacto", lineSpacingBalanced: "Equilibrado", lineSpacingRelaxed: "Amplio",
     letterSpacing: "Espaciado entre letras", letterSpacingNormal: "Estándar", letterSpacingWide: "Cómodo", letterSpacingWider: "Amplio",
     accentColor: "Color de acento",
-    accentDeepseek: "DeepSeek", accentEmerald: "Esmeralda", accentViolet: "Violeta", accentAmber: "Ámbar", accentGraphite: "Grafito",
+    accentDeepseek: 'Arcilla', accentEmerald: "Esmeralda", accentViolet: "Violeta", accentAmber: "Ámbar", accentGraphite: "Grafito",
     bubbleStyle: "Estilo de burbuja",
     bubbleSoft: "Gris suave", bubbleTinted: "Tintado", bubbleSolid: "Sólido", bubbleMinimal: "Minimalista",
     codeTheme: "Tema de código",

@@ -674,7 +674,7 @@ const jaJP = {
     lineSpacing: "行間と段落余白", lineSpacingTight: "狭め", lineSpacingBalanced: "標準", lineSpacingRelaxed: "広め",
     letterSpacing: "文字間隔", letterSpacingNormal: "標準", letterSpacingWide: "快適", letterSpacingWider: "広め",
     accentColor: "アクセントカラー",
-    accentDeepseek: "DeepSeek", accentEmerald: "エメラルド", accentViolet: "バイオレット", accentAmber: "アンバー", accentGraphite: "グラファイト",
+    accentDeepseek: 'クレイ', accentEmerald: "エメラルド", accentViolet: "バイオレット", accentAmber: "アンバー", accentGraphite: "グラファイト",
     bubbleStyle: "ユーザー吹き出し",
     bubbleSoft: "ソフトグレー", bubbleTinted: "淡色アクセント", bubbleSolid: "ソリッド", bubbleMinimal: "枠線のみ",
     codeTheme: "コードブロック配色",

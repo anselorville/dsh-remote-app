@@ -683,7 +683,7 @@ const ruRU = {
     lineSpacing: 'Интервалы строк и абзацев', lineSpacingTight: 'Плотные', lineSpacingBalanced: 'Сбалансированные', lineSpacingRelaxed: 'Свободные',
     letterSpacing: 'Межбуквенный интервал', letterSpacingNormal: 'Стандартный', letterSpacingWide: 'Комфортный', letterSpacingWider: 'Широкий',
     accentColor: 'Акцентный цвет',
-    accentDeepseek: 'DeepSeek', accentEmerald: 'Изумрудный', accentViolet: 'Фиолетовый', accentAmber: 'Янтарный', accentGraphite: 'Графитовый',
+    accentDeepseek: 'Глина', accentEmerald: 'Изумрудный', accentViolet: 'Фиолетовый', accentAmber: 'Янтарный', accentGraphite: 'Графитовый',
     bubbleStyle: 'Стиль пузырей пользователя',
     bubbleSoft: 'Мягкий серый', bubbleTinted: 'Тонированный', bubbleSolid: 'Сплошной', bubbleMinimal: 'Минимальный',
     codeTheme: 'Тема блоков кода',

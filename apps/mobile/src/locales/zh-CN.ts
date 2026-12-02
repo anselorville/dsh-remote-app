@@ -672,7 +672,7 @@ const zhCN = {
     lineSpacing: '行距与段距', lineSpacingTight: '紧凑', lineSpacingBalanced: '舒适', lineSpacingRelaxed: '宽松',
     letterSpacing: '字间距', letterSpacingNormal: '标准', letterSpacingWide: '舒适', letterSpacingWider: '宽松',
     accentColor: '主题强调色',
-    accentDeepseek: 'DeepSeek 蓝', accentEmerald: '翡翠青', accentViolet: '暮光紫', accentAmber: '暖琥珀', accentGraphite: '石墨灰',
+    accentDeepseek: '暖陶土', accentEmerald: '翡翠青', accentViolet: '暮光紫', accentAmber: '暖琥珀', accentGraphite: '石墨灰',
     bubbleStyle: '用户气泡样式',
     bubbleSoft: '柔和灰', bubbleTinted: '淡雅主题', bubbleSolid: '品牌实心', bubbleMinimal: '极简描边',
     codeTheme: '代码块风格',

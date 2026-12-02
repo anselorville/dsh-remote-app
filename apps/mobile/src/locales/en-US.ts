@@ -674,7 +674,7 @@ const enUS = {
     lineSpacing: 'Line & paragraph spacing', lineSpacingTight: 'Tight', lineSpacingBalanced: 'Balanced', lineSpacingRelaxed: 'Relaxed',
     letterSpacing: 'Letter spacing', letterSpacingNormal: 'Standard', letterSpacingWide: 'Comfort', letterSpacingWider: 'Wide',
     accentColor: 'Accent color',
-    accentDeepseek: 'DeepSeek', accentEmerald: 'Emerald', accentViolet: 'Violet', accentAmber: 'Amber', accentGraphite: 'Graphite',
+    accentDeepseek: 'Clay', accentEmerald: 'Emerald', accentViolet: 'Violet', accentAmber: 'Amber', accentGraphite: 'Graphite',
     bubbleStyle: 'User bubble style',
     bubbleSoft: 'Soft gray', bubbleTinted: 'Tinted', bubbleSolid: 'Solid', bubbleMinimal: 'Minimal',
     codeTheme: 'Code block theme',

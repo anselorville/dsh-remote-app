@@ -1,3 +1,20 @@
+## Palette system A: Sand & Clay (2026-12-01)
+
+配色不再逐个换色，改为「暖纸中性色阶 + 陶土强调色」的单一体系（见
+`docs/design/palette-candidates.html`，A 方案已落地）：
+
+- 浅色：画布 `#F4F1EA`、表面 `#FFFDF9`、raised `#EBE6DC`、分隔 `#E3DED3`、
+  墨色 `#1F1D1A`、次要 `#6B675F`、强调 `#A9502F`（soft `#F7E9E2`）。
+- 深色：画布 `#191816`、表面 `#211F1C`、墨色 `#F2EEE7`、强调 `#E08A6C`
+  （soft `#33211A`，onPrimary 用深墨 `#2B130B`）。
+- 选中行、主按钮、链接、标签统一走 clay，不再出现暖底冷蓝的冲突；`deepseek`
+  这个历史 preset key 现在指向 clay（设置里显示「暖陶土」），存储的偏好无需迁移。
+- 语法高亮与代码面同步换暖：`codeSurface #F5F1E8` / `#1C1A17`，关键字陶土、
+  字符串橄榄绿、类型深青、函数梅紫，全部 ≥ 4.5:1。
+- 其余强调色 preset（翡翠青/暮光紫/暖琥珀/石墨灰）也修到按钮白字 ≥ 4.5:1。
+
+iPhone 15 / iOS 26.5 明暗两套 + 会话排版预览页均确认；`tsc` 与 675 tests 通过。
+
 ## Weight pass and harness matrix (2026-12-01)
 
 按 Claude 移动端的观感给材质加重量，改动集中在 token 与聊天表面：

@@ -672,7 +672,7 @@ const zhTW = {
     lineSpacing: '行距與段距', lineSpacingTight: '緊湊', lineSpacingBalanced: '舒適', lineSpacingRelaxed: '寬鬆',
     letterSpacing: '字間距', letterSpacingNormal: '標準', letterSpacingWide: '舒適', letterSpacingWider: '寬鬆',
     accentColor: '主題強調色',
-    accentDeepseek: 'DeepSeek 藍', accentEmerald: '翡翠青', accentViolet: '暮光紫', accentAmber: '暖琥珀', accentGraphite: '石墨灰',
+    accentDeepseek: '暖陶土', accentEmerald: '翡翠青', accentViolet: '暮光紫', accentAmber: '暖琥珀', accentGraphite: '石墨灰',
     bubbleStyle: '使用者氣泡樣式',
     bubbleSoft: '柔和灰', bubbleTinted: '淡雅主題', bubbleSolid: '品牌實心', bubbleMinimal: '極簡描邊',
     codeTheme: '程式碼區塊風格',

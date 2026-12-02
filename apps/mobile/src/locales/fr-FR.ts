@@ -674,7 +674,7 @@ const frFR = {
     lineSpacing: "Interligne et paragraphes", lineSpacingTight: "Serré", lineSpacingBalanced: "Équilibré", lineSpacingRelaxed: "Aéré",
     letterSpacing: "Espacement des lettres", letterSpacingNormal: "Standard", letterSpacingWide: "Confort", letterSpacingWider: "Large",
     accentColor: "Couleur d'accent",
-    accentDeepseek: "DeepSeek", accentEmerald: "Émeraude", accentViolet: "Violet", accentAmber: "Ambre", accentGraphite: "Graphite",
+    accentDeepseek: 'Argile', accentEmerald: "Émeraude", accentViolet: "Violet", accentAmber: "Ambre", accentGraphite: "Graphite",
     bubbleStyle: "Style de bulle",
     bubbleSoft: "Gris doux", bubbleTinted: "Teinté", bubbleSolid: "Plein", bubbleMinimal: "Minimal",
     codeTheme: "Thème de code",

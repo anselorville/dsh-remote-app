@@ -686,7 +686,7 @@ const ukUA = {
     lineSpacing: 'Інтервали рядків і абзаців', lineSpacingTight: 'Щільні', lineSpacingBalanced: 'Збалансовані', lineSpacingRelaxed: 'Вільні',
     letterSpacing: 'Міжлітерний інтервал', letterSpacingNormal: 'Стандартний', letterSpacingWide: 'Комфортний', letterSpacingWider: 'Широкий',
     accentColor: 'Акцентний колір',
-    accentDeepseek: 'DeepSeek', accentEmerald: 'Смарагдовий', accentViolet: 'Фіолетовий', accentAmber: 'Бурштиновий', accentGraphite: 'Графітовий',
+    accentDeepseek: 'Глина', accentEmerald: 'Смарагдовий', accentViolet: 'Фіолетовий', accentAmber: 'Бурштиновий', accentGraphite: 'Графітовий',
     bubbleStyle: 'Стиль бульбашок користувача',
     bubbleSoft: 'Мʼякий сірий', bubbleTinted: 'Тонований', bubbleSolid: 'Суцільний', bubbleMinimal: 'Мінімальний',
     codeTheme: 'Тема блоків коду',

@@ -674,7 +674,7 @@ const deDE = {
     lineSpacing: "Zeilen- & Absatzabstand", lineSpacingTight: "Eng", lineSpacingBalanced: "Ausgewogen", lineSpacingRelaxed: "Locker",
     letterSpacing: "Zeichenabstand", letterSpacingNormal: "Standard", letterSpacingWide: "Komfortabel", letterSpacingWider: "Weit",
     accentColor: "Akzentfarbe",
-    accentDeepseek: "DeepSeek", accentEmerald: "Smaragd", accentViolet: "Violett", accentAmber: "Bernstein", accentGraphite: "Graphit",
+    accentDeepseek: 'Ton', accentEmerald: "Smaragd", accentViolet: "Violett", accentAmber: "Bernstein", accentGraphite: "Graphit",
     bubbleStyle: "Blasenstil",
     bubbleSoft: "Sanftgrau", bubbleTinted: "Getönt", bubbleSolid: "Kräftig", bubbleMinimal: "Minimal",
     codeTheme: "Codeblock-Theme",
