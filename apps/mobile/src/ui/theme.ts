@@ -48,6 +48,8 @@ export interface ThemeColors {
   /** Floating header chips and other controls that hover over content. */
   elevated: string
   ink: string
+  /** Long-form prose; a step softer than ink, per the Claude DESIGN.md body tone. */
+  body?: string
   muted: string
   subtle: string
   primary: string
@@ -96,6 +98,7 @@ export const lightColors: ThemeColors = {
   grouped: '#EFE9DE',
   elevated: '#F5EFE4',
   ink: '#141413',
+  body: '#3D3D3A',
   muted: '#6B675F',
   subtle: '#A8A296',
   primary: '#A9502F',
@@ -136,6 +139,7 @@ export const darkColors: ThemeColors = {
   grouped: '#23211D',
   elevated: '#262420',
   ink: '#F2EEE7',
+  body: '#DDD8CF',
   muted: '#ADA69A',
   subtle: '#7C766B',
   primary: '#E08A6C',

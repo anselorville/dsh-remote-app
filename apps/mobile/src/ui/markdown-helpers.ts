@@ -188,7 +188,7 @@ export function createMarkdownStyles(
   if (appearance === undefined) {
     return StyleSheet.create({
       container: { alignSelf: 'stretch' },
-      paragraph: { ...t.body, fontSize: isCompact ? 15 : 16, lineHeight: isCompact ? 23 : 25, color: colors.ink, marginBottom: isCompact ? 5 : 7 },
+      paragraph: { ...t.body, fontSize: isCompact ? 15 : 16, lineHeight: isCompact ? 23 : 25, color: colors.body ?? colors.ink, marginBottom: isCompact ? 5 : 7 },
       heading: { color: colors.ink, fontWeight: '700', marginTop: isCompact ? 6 : 8, marginBottom: isCompact ? 6 : 8 },
       h1: { fontFamily: HEADING_SERIF, ...(isCompact ? { fontSize: 21, lineHeight: 27 } : { fontSize: 24, lineHeight: 31 }), includeFontPadding: false },
       h2: { fontFamily: HEADING_SERIF, ...(isCompact ? { fontSize: 18, lineHeight: 23 } : { fontSize: 20, lineHeight: 26 }), includeFontPadding: false },
@@ -250,7 +250,7 @@ export function createMarkdownStyles(
       fontSize: m.bodyFontSize,
       lineHeight: m.bodyLineHeight,
       letterSpacing: m.letterSpacing,
-      color: colors.ink,
+      color: colors.body ?? colors.ink,
       marginBottom: m.paragraphGap,
     },
     heading: {
