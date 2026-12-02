@@ -70,6 +70,7 @@ export function ModalSurface({ onClose, children }: { onClose: () => void; child
         }]}
         pointerEvents="box-none"
       >
+        <View style={styles.sheetGrip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         {children}
       </Animated.View>
     </View>

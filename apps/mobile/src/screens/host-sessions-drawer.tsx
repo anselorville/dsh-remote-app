@@ -1389,7 +1389,16 @@ export function HostSessionsDrawer({
                 </View>
               ) : null
             }
-            ListEmptyComponent={groupsReady ? null : <ActivityIndicator color={colors.muted} accessibilityLabel={strings.workspaces.loading} />}
+            ListEmptyComponent={!groupsReady
+              ? <View style={styles.emptyState}>
+                  <ActivityIndicator color={colors.muted} accessibilityLabel={strings.workspaces.loading} />
+                  <Text style={styles.emptyBody}>{strings.workspaces.loading}</Text>
+                </View>
+              : <View style={styles.emptyState}>
+                  <View style={styles.emptyIcon}><FolderPlus size={22} color={colors.primary} /></View>
+                  <Text style={styles.emptyTitle}>{searchQuery.trim() ? strings.workspaces.noSearchResults : strings.workspaces.emptyTitle}</Text>
+                  <Text style={styles.emptyBody}>{searchQuery.trim() ? strings.workspaces.noSearchResultsBody : strings.workspaces.emptyBody}</Text>
+                </View>}
             keyExtractor={item => item.sessionId}
             keyboardShouldPersistTaps="handled"
             style={styles.sectionList}
@@ -2315,6 +2324,10 @@ const createStyles = (colors: ThemeColors) =>
     hostFooterStatusText: { ...type.caption, fontSize: 12, color: colors.muted },
     footerSettingsBtn: { width: 32, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
     sectionList: { flex: 1 },
+    emptyState: { alignItems: 'center', paddingHorizontal: 40, paddingTop: 56, gap: 8 },
+    emptyIcon: { width: 46, height: 46, borderRadius: 15, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+    emptyTitle: { ...type.bodyStrong, color: colors.ink, textAlign: 'center' },
+    emptyBody: { ...type.caption, fontSize: 12.5, lineHeight: 18, color: colors.muted, textAlign: 'center' },
 
     workspaceRow: {
       flexDirection: 'row',
@@ -2329,6 +2342,11 @@ const createStyles = (colors: ThemeColors) =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderLeftWidth: StyleSheet.hairlineWidth,
       borderRightWidth: StyleSheet.hairlineWidth,
+      shadowColor: colors.shadow,
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.07,
+      shadowRadius: 10,
+      elevation: 2,
     },
     workspaceRowCardSingle: {
       borderRadius: radius.xl,
@@ -2375,6 +2393,11 @@ const createStyles = (colors: ThemeColors) =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderLeftWidth: StyleSheet.hairlineWidth,
       borderRightWidth: StyleSheet.hairlineWidth,
+      shadowColor: colors.shadow,
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.07,
+      shadowRadius: 10,
+      elevation: 2,
     },
     sessionRowCardTop: {
       marginTop: spacing.xs,

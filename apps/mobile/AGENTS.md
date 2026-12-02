@@ -1,3 +1,19 @@
+## Surface pass 1–4 (2026-12-01)
+
+按顺序完成四块表面优化：
+
+1. **工具/过程卡片**：`activityGroup` 从裸时间轴改成白卡（1px 边框、圆角 14），
+   头部 44/48dp，展开体用上边框分隔；不再有左侧竖线。
+2. **助手身份**：每条回复开头显示鲸鱼标记 + 后端名（DSH / Codex / OpenCode …）。
+   `ChatProcessGroup` 的 response 段传 `showIdentity`；工具活动里的 reasoning 不显示，
+   避免每个工具步骤都带作者。
+3. **首页与状态**：工作区/会话行加极轻投影（0.07 / radius 10），仅在卡片底部可见；
+   列表空态改为图标 + 标题 + 说明，加载态带文案。
+4. **设置与弹层**：分组标题降到 13.5 + letterSpacing，`SheetModal` 与 `ModalSurface`
+   顶部加 36×4 拖动条；圆角、边框、开关颜色统一走 Sand & Clay。
+
+iPhone 15 / iOS 26.5 明暗两套截图确认；`tsc` 与 675 tests 通过。
+
 ## Palette system A: Sand & Clay (2026-12-01)
 
 配色不再逐个换色，改为「暖纸中性色阶 + 陶土强调色」的单一体系（见

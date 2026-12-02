@@ -652,7 +652,7 @@ function createStyles(colors: ThemeColors) {
     rowInlineSubtitle: { flex: 1 },
     rowMeta: { ...type.caption, color: colors.muted },
     sectionTitleRow: { minHeight: 36, marginTop: spacing.xl, marginBottom: spacing.xs, paddingLeft: spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    sectionTitle: { ...type.small, fontSize: 15, lineHeight: 20, fontWeight: '600', color: colors.muted },
+    sectionTitle: { ...type.small, fontSize: 13.5, lineHeight: 18, fontWeight: '600', letterSpacing: 0.3, color: colors.muted },
     keyValue: { paddingVertical: spacing.sm, flexDirection: 'row', gap: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator },
     keyLabel: { ...type.small, color: colors.muted, maxWidth: '40%' },
     keyValueText: { ...type.smallStrong, color: colors.ink, flex: 1, textAlign: 'right' },

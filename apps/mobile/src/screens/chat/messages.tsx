@@ -142,6 +142,7 @@ export const ChatProcessGroup = memo(function ChatProcessGroup({ items, artifact
           key={segment.key}
           item={segment.item}
           compact
+          showIdentity
           artifacts={index === lastResponseIndex ? artifacts : undefined}
           editedFiles={index === lastResponseIndex ? editedFiles : undefined}
           onFilePress={onFilePress}
@@ -241,7 +242,7 @@ export const ChatActivityGroup = memo(function ChatActivityGroup({ items, closed
   </View>
 })
 
-export const ChatItemView = memo(function ChatItemView({ item, busyAction, compact, onApproval, onQuestion, artifacts, onSendPrompt, userBubble }: {
+export const ChatItemView = memo(function ChatItemView({ item, busyAction, compact, showIdentity, onApproval, onQuestion, artifacts, onSendPrompt, userBubble }: {
   item: ChatItem
   busyAction?: string
   compact: boolean
@@ -251,6 +252,7 @@ export const ChatItemView = memo(function ChatItemView({ item, busyAction, compa
   onQuestion: (itemId: string, selected: Record<string, string[]>, custom?: Record<string, string>) => Promise<void>
   artifacts?: UiArtifact[]
   onSendPrompt?: (text: string) => Promise<boolean>
+  showIdentity?: boolean
 }) {
   if (item.kind === 'approval') return <ApprovalCard item={item} busy={busyAction === `approval:${item.id}`} onRespond={onApproval} />
   if (item.kind === 'question') return <QuestionCard item={item} busy={busyAction === `question:${item.id}`} onRespond={onQuestion} />
@@ -260,7 +262,7 @@ export const ChatItemView = memo(function ChatItemView({ item, busyAction, compa
     && !hasArtifacts
     && !hasVisibleMessageText(item.text) && !item.images?.length
     && hasVisibleMessageText(item.reasoning ?? '')) return <ReasoningDisclosure item={item} />
-  return <MessageBubble item={item} compact={compact} artifacts={artifacts} onSendPrompt={onSendPrompt} userBubble={userBubble} />
+  return <MessageBubble item={item} compact={compact} showIdentity={showIdentity} artifacts={artifacts} onSendPrompt={onSendPrompt} userBubble={userBubble} />
 })
 
 /** Retry affordance for a kept failed/unconfirmed row, with guarded resend. */
@@ -331,9 +333,31 @@ function AssistantMessageCallout({ item }: { item: ChatMessage }) {
   )
 }
 
-function MessageBubble({ item, compact, artifacts, editedFiles, onFilePress, onSendPrompt, userBubble }: {
+const BACKEND_IDENTITY: Record<string, string> = {
+  harness: 'DSH', codex: 'Codex', cursor: 'Cursor', antigravity: 'Antigravity',
+  pi: 'Pi', opencode: 'OpenCode', claude: 'Claude', hermes: 'Hermes',
+}
+
+/** Brand mark + backend at the start of a reply, so a turn has an author. */
+function AssistantIdentity() {
+  const styles = useThemedStyles(createStyles)
+  const { colors } = useTheme()
+  const backend = useAppStore(state => state.selectedSession?.backend)
+  const label = BACKEND_IDENTITY[backend ?? 'harness'] ?? 'DSH'
+  return (
+    <View style={styles.assistantIdentity} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={14} height={10} viewBox={`0 0 ${FISH_LOGO_VIEWBOX.width} ${FISH_LOGO_VIEWBOX.height}`} accessible={false}>
+        <Path d={FISH_LOGO_PATH} fill={colors.primary} />
+      </Svg>
+      <Text style={styles.assistantIdentityLabel}>{label}</Text>
+    </View>
+  )
+}
+
+function MessageBubble({ item, compact, showIdentity = false, artifacts, editedFiles, onFilePress, onSendPrompt, userBubble }: {
   item: ChatMessage
   compact: boolean
+  showIdentity?: boolean
   userBubble?: boolean
   artifacts?: UiArtifact[]
   editedFiles?: { path: string; name?: string; action?: 'created' | 'edited' }[]
@@ -354,6 +378,7 @@ function MessageBubble({ item, compact, artifacts, editedFiles, onFilePress, onS
   if (remote) {
     return (
       <View style={styles.assistantBlock}>
+        {showIdentity && <AssistantIdentity />}
         {showReasoning && <ReasoningDisclosure item={item} />}
         {showImages && <ChatImages images={item.images!} />}
         {showText && (

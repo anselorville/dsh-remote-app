@@ -238,6 +238,7 @@ export function SheetModal({
           sheetStyle,
         ]}
       >
+        <View style={styles.grip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         {content}
       </Animated.View>
     </View>
@@ -268,6 +269,7 @@ export function SheetModal({
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { flex: 1, backgroundColor: colors.modalBackdrop, justifyContent: 'flex-end' },
+  grip: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.subtle, opacity: 0.45, marginTop: 2, marginBottom: 8 },
   sheet: {
     zIndex: 1,
     elevation: 1,
