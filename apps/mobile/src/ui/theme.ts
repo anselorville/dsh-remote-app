@@ -86,11 +86,11 @@ export interface ThemeColors {
 // DeepSeek blue accents on a warm, paper-weight canvas: solid white surfaces sit on
 // #F5F4F0 with warm #E5E3DD dividers, so layers read as stacked material, not stickers.
 export const lightColors: ThemeColors = {
-  background: '#F5F4F0',
+  background: '#F1EFE8',
   surface: '#FFFFFF',
   card: '#FFFFFF',
   cardOpaque: '#FFFFFF',
-  surfaceStrong: '#EAE8E3',
+  surfaceStrong: '#E7E3DA',
   grouped: '#FFFFFF',
   elevated: '#FFFFFF',
   ink: '#141413',
@@ -109,27 +109,27 @@ export const lightColors: ThemeColors = {
   warningSoft: '#FBEFD5',
   danger: '#C2362F',
   dangerSoft: '#FBE7E5',
-  border: '#E3E1DB',
-  separator: '#E8E6E0',
+  border: '#DCD8CF',
+  separator: '#E4E0D8',
   disabled: '#B5B3AD',
   white: '#FFFFFF',
   scrim: 'rgba(20, 20, 19, 0.36)',
   modalBackdrop: 'rgba(20, 20, 19, 0.44)',
   menuDismiss: 'rgba(20, 20, 19, 0.16)',
   shadow: '#2A2117',
-  userBubble: '#EBE9E3',
-  toolSurface: '#EFEDE8',
-  codeSurface: '#F3F2EE',
-  codeHeader: '#EAE8E2',
+  userBubble: '#E5E0D6',
+  toolSurface: '#ECE9E2',
+  codeSurface: '#F1EFEA',
+  codeHeader: '#E7E4DC',
   onPrimary: '#FFFFFF',
 }
 
 export const darkColors: ThemeColors = {
-  background: '#161615',
-  surface: '#21211F',
-  card: '#1F1F1D',
-  cardOpaque: '#1F1F1D',
-  surfaceStrong: '#2C2C29',
+  background: '#131312',
+  surface: '#201F1D',
+  card: '#1E1E1C',
+  cardOpaque: '#1E1E1C',
+  surfaceStrong: '#2F2E2A',
   grouped: '#1F1F1D',
   elevated: '#262624',
   ink: '#F3F2EE',
@@ -148,16 +148,16 @@ export const darkColors: ThemeColors = {
   warningSoft: '#2C2312',
   danger: '#F2736C',
   dangerSoft: '#2E1618',
-  border: '#363532',
-  separator: '#2D2C29',
+  border: '#3C3A35',
+  separator: '#302F2B',
   disabled: '#55534E',
   white: '#FFFFFF',
   scrim: 'rgba(0, 0, 0, 0.55)',
   modalBackdrop: 'rgba(0, 0, 0, 0.62)',
   menuDismiss: 'rgba(0, 0, 0, 0.45)',
   shadow: '#000000',
-  userBubble: '#2C2C29',
-  toolSurface: '#1B1B19',
+  userBubble: '#2E2D29',
+  toolSurface: '#1A1A18',
   codeSurface: '#1B1B19',
   codeHeader: '#242422',
   onPrimary: '#FFFFFF',
@@ -253,7 +253,7 @@ export const CHAT_ACCENT_SWATCHES: Record<ChatAccentPreset, {
   },
   graphite: {
     light: { primary: '#27272A', primaryPressed: '#18181B', primarySoft: '#EAE8E3', onPrimary: '#FFFFFF' },
-    dark: { primary: '#E4E4E7', primaryPressed: '#D4D4D8', primarySoft: '#2C2C29', onPrimary: '#161615' },
+    dark: { primary: '#E4E4E7', primaryPressed: '#D4D4D8', primarySoft: '#2C2C29', onPrimary: '#131312' },
   },
 }
 
@@ -306,9 +306,9 @@ export function resolveChatMetrics(
       : appearance.fontScale === 'xl' ? 3
         : 0
   const bodyFontSize = baseFont + fontDelta
-  const lineRatio = appearance.spacingScale === 'tight' ? 1.48
-    : appearance.spacingScale === 'relaxed' ? 1.74
-      : 1.60
+  const lineRatio = appearance.spacingScale === 'tight' ? 1.5
+    : appearance.spacingScale === 'relaxed' ? 1.76
+      : 1.63
   const bodyLineHeight = Math.round(bodyFontSize * lineRatio)
   const letterSpacing = appearance.letterSpacing === 'normal' ? 0
     : appearance.letterSpacing === 'wider' ? 0.5
@@ -323,21 +323,21 @@ export function resolveChatMetrics(
   const h3Size = Math.round(bodyFontSize + 1.5)
   const h4Size = Math.round(bodyFontSize)
 
-  const paragraphGap = appearance.spacingScale === 'tight' ? 5
+  const paragraphGap = appearance.spacingScale === 'tight' ? 6
+    : appearance.spacingScale === 'relaxed' ? 14
+      : 10
+  const listGap = appearance.spacingScale === 'tight' ? 3
+    : appearance.spacingScale === 'relaxed' ? 9
+      : 6
+  const turnTopGap = appearance.spacingScale === 'tight' ? 10
+    : appearance.spacingScale === 'relaxed' ? 22
+      : 18
+  const turnBottomGap = appearance.spacingScale === 'tight' ? 5
     : appearance.spacingScale === 'relaxed' ? 12
       : 8
-  const listGap = appearance.spacingScale === 'tight' ? 2
-    : appearance.spacingScale === 'relaxed' ? 8
-      : 5
-  const turnTopGap = appearance.spacingScale === 'tight' ? 8
-    : appearance.spacingScale === 'relaxed' ? 18
-      : 13
-  const turnBottomGap = appearance.spacingScale === 'tight' ? 4
-    : appearance.spacingScale === 'relaxed' ? 10
-      : 6
-  const assistantGap = appearance.spacingScale === 'tight' ? 3
-    : appearance.spacingScale === 'relaxed' ? 10
-      : 6
+  const assistantGap = appearance.spacingScale === 'tight' ? 4
+    : appearance.spacingScale === 'relaxed' ? 12
+      : 8
 
   return {
     bodyFontSize,
@@ -393,7 +393,7 @@ export const radius = {
 export function floatingShadow(colors: { shadow: string }, strength: 'low' | 'high' = 'low') {
   return strength === 'high'
     ? { shadowColor: colors.shadow, shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.22, shadowRadius: 32, elevation: 12 }
-    : { shadowColor: colors.shadow, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.10, shadowRadius: 12, elevation: 3 }
+    : { shadowColor: colors.shadow, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.14, shadowRadius: 16, elevation: 4 }
 }
 
 /** Soft brand glow for prominent floating call-to-action pills (e.g. create session). */

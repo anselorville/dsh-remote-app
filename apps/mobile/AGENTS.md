@@ -1,3 +1,26 @@
+## Weight pass and harness matrix (2026-12-01)
+
+按 Claude 移动端的观感给材质加重量，改动集中在 token 与聊天表面：
+
+- 浅色画布 `#F1EFE8`、分隔 `#DCD8CF`、用户气泡 `#E5E0D6`、代码面 `#F1EFEA`；
+  深色画布 `#131312`、分隔 `#3C3A35`、用户气泡 `#2E2D29`。`floatingShadow('low')`
+  提到 0.14 / radius 16 / offset 4。
+- 排版节奏：行高比 1.63，段间距 10，轮次间距 18 / 8，助手块间距 8。
+- 用户气泡：圆角 20 + 尾巴 7 + 1px 边框，内边距 16 / 12。
+- 输入器：圆角 24、输入最小高 44、阴影加深；列表行 50、工作区行 52、会话标题 15.5。
+
+iPhone 15 / iOS 26.5 明暗两套都截图确认；`tsc` 与 675 tests 通过。注意这些改动会
+影响 `chat-appearance` 的 token 断言（已同步），后续改色需同时更新语法主题。
+
+### Harness 对话冒烟（同一台 dev Host）
+
+| Harness | 结果 |
+| --- | --- |
+| DeepSeek Harness | 正常：消息、表格、列表、代码块、文件阅读器 |
+| OpenCode | 正常收发；`workspaceFiles/read` 每页掉第一个字符（Host 侧） |
+| Codex | 选 GPT-6.2-Sol 后正常（“Codex 在线”）；会话里残留的 GLM-5.3 模型会让 turn 一直停在“正在思考”，需手动切模型 |
+| Antigravity | 历史可正常显示；新 turn 被 Google 拒绝：`FAILED_PRECONDITION (400) User location is not supported`（环境/区域限制，非 UI） |
+
 ## Link noise and file reader (2026-12-01)
 
 高亮链接和文件预览按 T3Code/Claude 的思路收敛：
