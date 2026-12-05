@@ -119,7 +119,8 @@ export function createStyles(
     assistantText: { paddingHorizontal: 0 },
     userBlock: { alignSelf: 'flex-end', maxWidth: '86%', marginTop: m.turnTopGap, marginBottom: m.turnBottomGap },
     userContent: { paddingHorizontal: isCompact ? 16 : 18, paddingVertical: isCompact ? 12 : 14 },
-    userMediaOnly: { paddingHorizontal: 0, paddingVertical: 0 },
+    // Image attachments sit beside the bubble, right-aligned with it.
+    userAttachments: { alignSelf: 'stretch', alignItems: 'flex-end', gap: 6, marginBottom: 6 },
     userSoftBubble: {
       backgroundColor: colors.userBubble ?? colors.surfaceStrong,
       borderRadius: 22,

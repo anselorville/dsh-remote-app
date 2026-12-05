@@ -95,7 +95,18 @@ export function createPromptActions({ get, set, runtime }: SessionAccess): Pick<
         sessionId: session.sessionId,
         role: 'user',
         text,
-        ...(images.length === 0 ? {} : { images: images.map(image => ({ uri: image.uri, name: image.name })) }),
+        // The display row carries type/size so the timeline can paint the
+        // attachment card before the Host echoes the durable reference.
+        ...(images.length === 0 ? {} : {
+          images: images.map(image => ({
+            uri: image.uri,
+            name: image.name,
+            mediaType: image.mediaType,
+            bytes: image.bytes,
+            width: image.width,
+            height: image.height,
+          })),
+        }),
         createdAt: Date.now(),
         requestRpcId,
         // Retry material travels with the row (not a module map) so image rows

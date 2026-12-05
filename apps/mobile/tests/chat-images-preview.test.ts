@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
+import type { ImagePickerAsset } from 'expo-image-picker'
 import {
+  imageAttachmentLine,
   imageMediaType,
+  promptImageFromAsset,
   sanitizeBase64,
   sessionImageLimits,
   sniffImageMediaType,
@@ -34,6 +37,40 @@ describe('chat images and attachment preview (Issue #159)', () => {
     expect(imageMediaType('image/x-png', 'blob')).toBe('image/png')
     expect(imageMediaType(undefined, '1000000161', 'iVBORw0KGgoAAAANSUhEUgAA')).toBe('image/png')
     expect(imageMediaType('application/octet-stream', 'unknown', '/9j/4AAQSkZJRg==')).toBe('image/jpeg')
+  })
+
+  it('trusts the payload over the picker-declared type', () => {
+    // iOS expo-image-picker always exports base64 as JPEG, even for a PNG
+    // screenshot whose `mimeType` still says image/png. Declaring the source
+    // type made the Host reject the prompt ("Declared image type does not
+    // match its bytes").
+    expect(imageMediaType('image/png', 'IMG_0001.PNG', '/9j/4AAQSkZJRgABAQAAAQABAAD')).toBe('image/jpeg')
+    expect(imageMediaType('image/heic', 'IMG_0002.HEIC', '/9j/4AAQSkZJRgABAQAAAQABAAD')).toBe('image/jpeg')
+    expect(imageMediaType('image/jpeg', 'photo.jpg', 'iVBORw0KGgoAAAANSUhEUgAA')).toBe('image/png')
+    // Matching bytes keep the real type; without bytes the declarations decide.
+    expect(imageMediaType('image/png', 'shot.png', 'iVBORw0KGgoAAAANSUhEUgAA')).toBe('image/png')
+    expect(imageMediaType('image/png', 'shot.png')).toBe('image/png')
+  })
+
+  it('builds the exact media type a picked asset is sent with', () => {
+    const image = promptImageFromAsset({
+      uri: 'file:///shot.png',
+      fileName: 'shot.png',
+      mimeType: 'image/png',
+      base64: '/9j/4AAQSkZJRgABAQAAAQABAAD',
+      width: 1200,
+      height: 900,
+    } as ImagePickerAsset)
+    expect(image.mediaType).toBe('image/jpeg')
+    expect(image.name).toBe('shot.png')
+  })
+
+  it('labels a timeline image attachment with its kind and encoded size', () => {
+    expect(imageAttachmentLine({ mediaType: 'image/jpeg', bytes: 1536 * 1024 }, 'Image')).toBe('JPEG · 1.5 MB')
+    expect(imageAttachmentLine({ mediaType: 'image/png' }, 'Image')).toBe('PNG')
+    expect(imageAttachmentLine({ bytes: 2048 }, 'Image')).toBe('Image · 2 KB')
+    expect(imageAttachmentLine({ mediaType: 'image/heic', bytes: 512 }, 'Image')).toBe('Image · 512 B')
+    expect(imageAttachmentLine({}, 'Image')).toBe('Image')
   })
 
   it('ensures sessionImageLimits falls back to safe default count when missing', () => {

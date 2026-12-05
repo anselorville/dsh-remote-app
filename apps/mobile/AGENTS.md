@@ -1,3 +1,42 @@
+## Image prompt media type and attachment cards (2026-12-05)
+
+「发消息带图片」报 `Declared image type does not match its bytes`，来自 Host 的
+`dsh-attachment-local`（`IMAGE_TYPE_MISMATCH`：声明的 mediaType 与解码后的字节不符）。
+根因在客户端：expo-image-picker（iOS 57.0.12）的 `base64` 永远是 JPEG
+（`readJpegBase64From`），但 `mimeType` 仍描述源文件（PNG 截图报 `image/png`）；
+`imageMediaType()` 原来先信任声明的 mimeType/扩展名、最后才 sniff，于是把
+「PNG 声明 + JPEG 字节」发给 Host。现在字节优先：能 sniff 出类型时一律以字节为准，
+声明只在无法 sniff 时兜底（`chat-images-preview.test.ts` 锁定）。
+
+用户消息里的图片不再画在气泡内部：`ChatImageAttachment` 是气泡上方右对齐的附件卡
+（52dp 缩略图 + 文件名 + `JPEG · 9.2 KB` 元信息），点击仍打开全屏查看；纯图片消息
+不再生成空气泡。助手/工具图片保持原有内联 frame，轨迹面板不变。
+
+验证：iPhone 15 / iOS 26.5 模拟器实测发送一张 PNG 截图，Host 落盘为
+`mediaType: image/jpeg` / `bytes: 9470`，无类型不匹配错误；附件卡显示
+`dsh-image-test.png · JPEG · 9.2 KB` 且可全屏查看，文字气泡与附件分离。
+`tsc --noEmit` 与 678 tests 通过。浅色主题已复验；未单独复验暗色与多图堆叠。
+
+### 真机安装（iPhone 15 / iOS 27.0）
+
+本机 `npx expo run:ios --device` 会撞两个环境问题，实测可用的流程：
+
+1. **签名**：工程 `DEVELOPMENT_TEAM = ZUTYLST8UF`，但 Xcode 只登录了 `P3TZX65SV9`
+   （Personal Team，也是手机上现存安装所用团队）。
+   用 `CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=P3TZX65SV9 -allowProvisioningUpdates`
+   构建，可复用已包含本机设备的 wildcard profile（`P3TZX65SV9.*`）。Manual + Xcode
+   managed profile 会被 Xcode 拒绝；不要为此改工程文件。
+2. **Metro 地址**：Debug 包的 `ip.txt` 由 `react-native/scripts/react-native-xcode.sh`
+   从 en0 起取第一个网卡地址。本机 en0 是有线 `192.168.2.64`，而手机在 Wi-Fi
+   `192.168.1.x`；需临时把脚本循环改成优先 en1（`192.168.1.65`）再构建，否则 App 启动
+   后连不上 Metro（红屏 No bundle URL present）。安装完脚本要还原。
+3. 安装/启动：`xcrun devicectl device install app --device <id> <DSHRemote.app>` +
+   `xcrun devicectl device process launch --device <id> com.anselorville.dshremote`；
+   以 `lsof -nP -iTCP:8081 | grep <手机IP>` 出现连接为准。
+
+Debug 包依赖本机 Metro（保持 `expo start` 运行、手机与 Mac 同一 Wi-Fi）；需要脱离
+Metro 的独立包时用 `--configuration Release`。
+
 ## Claude DESIGN.md alignment (2026-12-02)
 
 对照浓缩版 Claude DESIGN.md 做了第二轮材质校准：

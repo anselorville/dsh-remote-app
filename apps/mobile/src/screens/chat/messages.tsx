@@ -1,5 +1,5 @@
 import { heartbeatMessageBody } from '../../ui/heartbeat-message'
-import { ChatImageView } from '../../ui/chat-image'
+import { ChatImageAttachment, ChatImageView } from '../../ui/chat-image'
 import { ArrowUp, Bot, Check, CircleCheck, ChevronDown, ChevronRight, ChevronUp, Code2, FilePenLine, FileSearch, ListTree, RefreshCw, ShieldAlert, Sparkles, Terminal, Wrench, User, X } from 'lucide-react-native'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -49,6 +49,7 @@ import type { ProcessActivity, ProcessSegment } from '../chat-process'
 import { processSummary, processDetail, processSegments, toolActivity, toolDisplayName } from '../chat-process'
 import { MessageActions } from '../message-actions'
 import { IntelligentUiCard } from '../intelligent-ui-card'
+import { imageAttachmentLine } from '../chat-images'
 import { createStyles } from './styles'
 
 /** Only activity ranges fold; completing a turn must never hide spoken replies. */
@@ -411,19 +412,19 @@ function MessageBubble({ item, compact, showIdentity = false, artifacts, editedF
     const softBubblePalette = { ...colors, surfaceStrong: colors.border }
     const userBubbleStyle = userBubble
       ? styles.userBubble
-      : !hasBubbleText
-        ? styles.userMediaOnly
-        : appearance.bubbleStyle === 'tinted'
-          ? styles.userTintedBubble
-          : appearance.bubbleStyle === 'solid'
-            ? styles.userSolidBubble
-            : appearance.bubbleStyle === 'minimal'
-              ? styles.userMinimalBubble
-              : styles.userSoftBubble
+      : appearance.bubbleStyle === 'tinted'
+        ? styles.userTintedBubble
+        : appearance.bubbleStyle === 'solid'
+          ? styles.userSolidBubble
+          : appearance.bubbleStyle === 'minimal'
+            ? styles.userMinimalBubble
+            : styles.userSoftBubble
     const quoteTint = userBubble ? colors.onInverse : isSolid ? solidText : colors.primary
     return <View style={styles.userBlock}>
-      <View style={[styles.userContent, userBubbleStyle]}>
-        {showImages && <ChatImages images={item.images!} alignEnd />}
+      {/* Images travel as attachments beside the bubble, never inside it, so
+          text and pictures keep their own reading weight. */}
+      {showImages && <ChatImages images={item.images!} attachment />}
+      {hasBubbleText && <View style={[styles.userContent, userBubbleStyle]}>
         {heartbeatBody !== undefined ? <HeartbeatMessage text={item.text} body={heartbeatBody} /> : quotes.length > 0 ? (
           <View style={styles.userMessageInlineWrap}>
             {quotes.map((quoteText, index) => (
@@ -447,7 +448,7 @@ function MessageBubble({ item, compact, showIdentity = false, artifacts, editedF
             </View>
           )
         )}
-      </View>
+      </View>}
       {item.sendState === 'canceled'
         ? <Text style={styles.canceledText}>{zhCN.chat.sendCanceled}</Text>
         : undelivered
@@ -582,8 +583,27 @@ function ToolRow({ item: original, compact }: { item: ToolActivity; compact: boo
   )
 }
 
-export function ChatImages({ images, alignEnd = false, tool = false }: { images: ChatImage[]; alignEnd?: boolean; tool?: boolean }) {
+export function ChatImages({ images, alignEnd = false, tool = false, attachment = false }: {
+  images: ChatImage[]
+  alignEnd?: boolean
+  tool?: boolean
+  /** User images ride beside the bubble as attachment cards instead of inline frames. */
+  attachment?: boolean
+}) {
   const styles = useThemedStyles(createStyles)
+  if (attachment) {
+    return (
+      <View style={styles.userAttachments}>
+        {images.map((image, index) => (
+          <ChatImageAttachment
+            key={`${image.attachmentId ?? image.name ?? 'image'}:${index}`}
+            image={image}
+            meta={imageAttachmentLine(image, zhCN.chat.unnamedImage)}
+          />
+        ))}
+      </View>
+    )
+  }
   return (
     <View style={[styles.messageImages, alignEnd && styles.messageImagesUser, tool && styles.toolImages]}>
       {images.map((image, index) => <ChatImageView key={`${image.attachmentId ?? image.name ?? 'image'}:${index}`} image={image} />)}

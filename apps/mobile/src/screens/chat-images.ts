@@ -1,8 +1,15 @@
 import * as ImagePicker from 'expo-image-picker'
 import { strings as zhCN } from '../locales/i18n'
-import type { ImageAttachmentLimits, ImageMediaType, PromptImage, RemoteSession } from '../types'
+import type { ChatImage, ImageAttachmentLimits, ImageMediaType, PromptImage, RemoteSession } from '../types'
+import { formatFileBytes } from './chat-files'
 
 const IMAGE_MEDIA_TYPES: readonly ImageMediaType[] = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+const IMAGE_MEDIA_TYPE_LABELS: Record<ImageMediaType, string> = {
+  'image/png': 'PNG',
+  'image/jpeg': 'JPEG',
+  'image/webp': 'WebP',
+  'image/gif': 'GIF',
+}
 const DEFAULT_MAX_IMAGES_PER_MESSAGE = 4
 
 export function sessionImageLimits(session: RemoteSession): ImageAttachmentLimits | undefined {
@@ -105,17 +112,30 @@ export function sniffImageMediaType(base64: string): ImageMediaType | undefined 
       const header = atob(base64.slice(0, 32))
       if (header.startsWith('RIFF') && header.slice(8, 12) === 'WEBP') return 'image/webp'
     } catch {
-      return 'image/webp'
+      // A short or malformed payload is not a usable WebP signature.
     }
   }
   return undefined
 }
 
+/**
+ * Decide the media type declared to the Host for one prompt image.
+ *
+ * The payload is authoritative: the Host decodes every image and rejects the
+ * prompt when the declared type does not match the bytes (`IMAGE_TYPE_MISMATCH`
+ * from dsh-attachment-local). That guard matters on iOS because
+ * expo-image-picker always exports `base64` as JPEG while its `mimeType` keeps
+ * describing the picked source file — a PNG screenshot reports `image/png`
+ * with JPEG bytes. Only when the bytes cannot be sniffed does the declared
+ * type (then the file extension) decide.
+ */
 export function imageMediaType(
   mimeType: string | undefined,
   name: string,
   base64?: string,
 ): ImageMediaType | undefined {
+  const sniffed = base64 === undefined ? undefined : sniffImageMediaType(base64)
+  if (sniffed !== undefined) return sniffed
   const normalized = mimeType?.toLowerCase()
   if (normalized === 'image/x-png') return 'image/png'
   if (IMAGE_MEDIA_TYPES.includes(normalized as ImageMediaType)) return normalized as ImageMediaType
@@ -124,8 +144,15 @@ export function imageMediaType(
   if (extension === 'jpg' || extension === 'jpeg') return 'image/jpeg'
   if (extension === 'webp') return 'image/webp'
   if (extension === 'gif') return 'image/gif'
-  if (base64 !== undefined) return sniffImageMediaType(base64)
   return undefined
+}
+
+/** One-line attachment subtitle (`JPEG · 1.2 MB`) for a timeline image card. */
+export function imageAttachmentLine(image: Pick<ChatImage, 'mediaType' | 'bytes'>, fallbackKind: string): string {
+  const normalized = image.mediaType?.toLowerCase() === 'image/jpg' ? 'image/jpeg' : image.mediaType?.toLowerCase()
+  const kind = normalized === undefined ? fallbackKind : IMAGE_MEDIA_TYPE_LABELS[normalized as ImageMediaType] ?? fallbackKind
+  const size = image.bytes === undefined || image.bytes <= 0 ? undefined : formatFileBytes(image.bytes)
+  return size === undefined ? kind : `${kind} · ${size}`
 }
 
 function decodedBase64Bytes(value: string): number {
